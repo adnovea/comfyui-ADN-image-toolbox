@@ -1,0 +1,14 @@
+{
+  "title": "Visor Multi-Imagen (ADN)",
+  "grid_btn": "Cuadrícula (Lote)",
+  "single_btn": "Pantalla completa",
+  "keep_history": "Mantener historial",
+  "clear_btn": "Limpiar",
+  "status_disconnected": "Desconectado",
+  "status_connected": "Conectado",
+  "status_reconnecting": "Reconectando...",
+  "counter_zero": "0 imágenes",
+  "counter_one": "1 imagen",
+  "counter_many": "{count} imágenes",
+  "zoom_label": "Zoom: {pct}%"
+}

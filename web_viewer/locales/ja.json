@@ -1,0 +1,14 @@
+{
+  "title": "マルチ画像ビューア (ADN)",
+  "grid_btn": "グリッド (バッチ)",
+  "single_btn": "全画面表示",
+  "keep_history": "履歴を保持",
+  "clear_btn": "クリア",
+  "status_disconnected": "未接続",
+  "status_connected": "接続済み",
+  "status_reconnecting": "再接続中...",
+  "counter_zero": "0 枚の画像",
+  "counter_one": "1 枚の画像",
+  "counter_many": "{count} 枚の画像",
+  "zoom_label": "ズーム: {pct}%"
+}

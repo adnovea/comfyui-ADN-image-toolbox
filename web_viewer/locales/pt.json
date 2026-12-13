@@ -1,0 +1,14 @@
+{
+  "title": "Visualizador Multi-Imagem (ADN)",
+  "grid_btn": "Grade (Lote)",
+  "single_btn": "Tela cheia",
+  "keep_history": "Manter histórico",
+  "clear_btn": "Limpar",
+  "status_disconnected": "Desconectado",
+  "status_connected": "Conectado",
+  "status_reconnecting": "Reconectando...",
+  "counter_zero": "0 imagens",
+  "counter_one": "1 imagem",
+  "counter_many": "{count} imagens",
+  "zoom_label": "Zoom: {pct}%"
+}

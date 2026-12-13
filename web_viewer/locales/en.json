@@ -1,0 +1,14 @@
+{
+  "title": "Multi-Image Viewer (ADN)",
+  "grid_btn": "Grid (Batch)",
+  "single_btn": "Fullscreen",
+  "keep_history": "Keep history",
+  "clear_btn": "Clear",
+  "status_disconnected": "Disconnected",
+  "status_connected": "Connected",
+  "status_reconnecting": "Reconnecting...",
+  "counter_zero": "0 images",
+  "counter_one": "1 image",
+  "counter_many": "{count} images",
+  "zoom_label": "Zoom: {pct}%"
+}

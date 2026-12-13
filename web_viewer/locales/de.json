@@ -1,0 +1,14 @@
+{
+  "title": "Multi-Bildbetrachter (ADN)",
+  "grid_btn": "Raster (Batch)",
+  "single_btn": "Vollbild",
+  "keep_history": "Verlauf behalten",
+  "clear_btn": "Löschen",
+  "status_disconnected": "Getrennt",
+  "status_connected": "Verbunden",
+  "status_reconnecting": "Verbindung wird wiederhergestellt...",
+  "counter_zero": "0 Bilder",
+  "counter_one": "1 Bild",
+  "counter_many": "{count} Bilder",
+  "zoom_label": "Zoom: {pct}%"
+}
