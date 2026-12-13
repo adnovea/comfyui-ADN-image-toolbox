@@ -23,7 +23,7 @@ A modular suite of 10 custom nodes for **ComfyUI** designed for image loading, t
 ### 1. Basic Image Loading & Correction
 **Nodes:** `Image Loader (ADN)`, `Image Processing (ADN)`
 
-Load single images from `input`, `output`, or custom directories* with automatic EXIF orientation handling, and perform standard tonal and color adjustments (brightness, contrast, gamma, saturation, sharpness, and RGB balance) directly inside ComfyUI.
+Load single images from `input`, `output`, or custom directories* with automatic EXIF orientation handling, and perform standard tonal and color adjustments (*brightness, contrast, gamma, saturation, sharpness, and RGB balance*) directly inside ComfyUI.
 
 **use a primitive STRING node to select a not listed folder. Defined folder must be accessible by Comfyui.*
 
@@ -34,7 +34,9 @@ Load single images from `input`, `output`, or custom directories* with automatic
 ### 2. Batch Image Processing & Saving
 **Nodes:** `Batch Image Loader (ADN)`, `Image Saver (ADN)`
 
-Iterate through folders of images sequentially or in batches, apply consistent processing pipelines across all files, and export results in PNG, JPEG, or WebP formats with customizable naming tokens, subfolder routing, and optional dry-run previewing.
+Iterate through folders of images sequentially or in batches, apply consistent processing pipelines across all files, and export results in PNG, JPEG, or WebP formats with customizable naming tokens, subfolder routing, and optional dry-run previewing. 
+
+Image Saver node can also stores the Comfyui workflow into the image file for later drag-drop into the Comfyui interface for retrieving the workflow (*warning: there are some size limitations*).
 
 ![batch image correction.jpg](https://github.com/adnovea/comfyui-ADN-image-toolbox/blob/main/docs/batch%20image%20correction.jpg?raw=true)
 
@@ -43,7 +45,7 @@ Iterate through folders of images sequentially or in batches, apply consistent p
 ### 3. Automated Image Correction & Restoration
 **Nodes:** `Image Correction Calculator (ADN)`, `Image Processing (ADN)`
 
-Fuse objective pixel statistics (radiometric luminance, percentile levels, RGB balance, Laplacian sharpness, and saturation) with optional Vision-Language Model (VLM) scene diagnostics to compute 13 clamped restoration parameters in JSON format—covering exposure, 6-axis color balance, CLAHE local contrast, denoising, and black/white clipping thresholds with semantic safeguards for skin tones, sky, and water.
+Fuse objective pixel statistics (*radiometric luminance, percentile levels, RGB balance, Laplacian sharpness, and saturation*) with optional Vision-Language Model (VLM) scene diagnostics to compute 13 clamped restoration parameters in JSON format—covering exposure, 6-axis color balance, CLAHE local contrast, denoising, and black/white clipping thresholds with semantic safeguards for skin tones, sky, and water.
 
 ---
 
@@ -104,7 +106,7 @@ Pause workflow execution for a configurable duration (`0.0` to `99.0` seconds) b
    ```bash
    git clone https://github.com
    ```
-3. Install Python dependencies (if any are listed in `requirements.txt` but currently not required):
+3. Install Python dependencies (*if any are listed in `requirements.txt` but currently not required*):
    ```bash
    cd comfyui-ADN-image-toolbox
    pip install -r requirements.txt
