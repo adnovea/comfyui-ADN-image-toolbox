@@ -12,12 +12,16 @@
  *     Listens for backend execution payloads and dynamically synchronizes
  *     UI widget values (sliders and numeric inputs) when parameters are
  *     overridden via the optional 'corrections_in' JSON input, and adds a
- *     button to reset all 13 correction parameters to their default values.
+ *     button to reset all 16 correction parameters (including auto switches)
+ *     to their default values.
  * ==============================================================================
  */
 
 import { app } from "../../scripts/app.js";
 import { api } from "../../scripts/api.js";
+
+// Boolean auto-correction switches (reset only when clicking the Reset button)
+const AUTO_SWITCH_KEYS = new Set(["level_auto", "contrast_auto", "color_auto"]);
 
 // Default parameter values matching ADN_Image_Processing_Node.INPUT_TYPES in Python
 const DEFAULT_IMAGE_PROCESSING_PARAMS = {
@@ -34,20 +38,29 @@ const DEFAULT_IMAGE_PROCESSING_PARAMS = {
     black_threshold_pct: 0.0,
     white_threshold_pct: 100.0,
     global_saturation: 1.0,
+    level_auto: false,
+    contrast_auto: false,
+    color_auto: false,
 };
+
+
 
 /**
  * RESET THE PARAMETERS
  * Applies parameter values to matching widgets on the target node
  * using ComfyUI's BaseWidget.setValue API (with fallback to direct assignment).
  *
- * @param {Object} node          - The LiteGraph node instance.
- * @param {Object} updatedParams - Dictionary of parameter names and values.
+ * @param {Object}  node               - The LiteGraph node instance.
+ * @param {Object}  updatedParams      - Dictionary of parameter names and values.
+ * @param {boolean} [includeSwitches=false] - Whether to also update boolean auto switches.
  */
-function syncNodeWidgets(node, updatedParams) {
+function syncNodeWidgets(node, updatedParams, includeSwitches = false) {
     if (!node || !node.widgets || !updatedParams) return;
 
     for (const widget of node.widgets) {
+        if (!includeSwitches && AUTO_SWITCH_KEYS.has(widget.name)) {
+            continue;
+        }
 
         if (Object.prototype.hasOwnProperty.call(updatedParams, widget.name)) {
             const newVal = updatedParams[widget.name];
@@ -62,7 +75,7 @@ function syncNodeWidgets(node, updatedParams) {
                 try {
                     widget.setValue(newVal, { e: null, node, canvas: app.canvas });
                 } catch (_) {
-                    // Ignore si la signature interne diffère
+                    // Ignore if internal signature differs
                 }
             }
         }
@@ -103,7 +116,7 @@ app.registerExtension({
         if (node.comfyClass !== "ADN_Image_Processing_Node") return;
 
         node.addWidget("button", "Reset parametres", null, () => {
-            syncNodeWidgets(node, DEFAULT_IMAGE_PROCESSING_PARAMS);
+            syncNodeWidgets(node, DEFAULT_IMAGE_PROCESSING_PARAMS, true);
         });
     },
 
