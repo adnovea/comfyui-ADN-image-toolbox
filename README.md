@@ -45,6 +45,7 @@ Load single images from `input`, `output`, or custom directories* with automatic
 <p align="center">
 <img src="./docs/basic%20image%20correction.jpg?raw=true" width="500" />
 </p>
+
 ---
 
 ### 2. Batch Image Processing & Saving
@@ -59,6 +60,7 @@ Image Saver node can also stores the Comfyui workflow into the image file for la
 <p align="center">
 <img src="./docs/batch%20image%20correction.jpg?raw=true" width="500" />
 </p>
+
 ---
 
 ### 3. Automated Image Correction & Restoration
@@ -79,6 +81,7 @@ Query OpenStreetMap (`Nominatim`) to retrieve latitude and longitude coordinates
 <p align="center">
 <img src="./docs/geo%20tagging.jpg?raw=true" width="500" />
 </p>
+
 ---
 
 ### 5. Remote Web Browser Preview
