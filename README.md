@@ -41,6 +41,7 @@ Load single images from `input`, `output`, or custom directories* with automatic
 
 **use a primitive STRING node to select a not listed folder. Defined folder must be accessible by Comfyui.
 <br>
+
 <p align="center">
 <img src="./docs/basic%20image%20correction.jpg?raw=true" width="500" />
 </p>
@@ -54,6 +55,7 @@ Iterate through folders of images sequentially or in batches, apply consistent p
 
 Image Saver node can also stores the Comfyui workflow into the image file for later drag-drop into the Comfyui interface for retrieving the workflow (*warning: there are some size limitations*).
 <br>
+
 <p align="center">
 <img src="./docs/batch%20image%20correction.jpg?raw=true" width="500" />
 </p>
@@ -73,6 +75,7 @@ Fuse objective pixel statistics (*radiometric luminance, percentile levels, RGB 
 
 Query OpenStreetMap (`Nominatim`) to retrieve latitude and longitude coordinates from a place name or address, and embed clean EXIF/IPTC tags (author, copyright, description, keywords, and GPS coordinates) directly into saved image files.
 <br>
+
 <p align="center">
 <img src="./docs/geo%20tagging.jpg?raw=true" width="500" />
 </p>
@@ -84,6 +87,7 @@ Query OpenStreetMap (`Nominatim`) to retrieve latitude and longitude coordinates
 
 Start a lightweight HTTP and WebSocket server directly from the node to stream rendered batches to a secondary monitor, tablet, or another workstation on your local network. Includes a responsive multilingual Grid/Fullscreen viewer, interactive zoom and pan, filename captions, and hover metadata inspection.
 <br>
+
 <p align="center">
 <img src="./docs/remote%20display.jpg?raw=true" width="500" />
 </p>
@@ -118,8 +122,8 @@ Pause workflow execution for a configurable duration (`0.0` to `99.0` seconds) b
 ### Via ComfyUI-Manager (Recommended)
 
 1. Open **ComfyUI-Manager** from the main ComfyUI menu.
-2. Click **Install Custom Nodes** (or **Install via Git URL** if enabled in your Manager configuration).
-3. Search for **`comfyui-ADN-image-toolbox`** or paste `https://github.com`, install it, and restart ComfyUI.
+2. Click **Install via Git URL** (*if enabled in your Manager configuration*).
+3. Paste `https://github.com/adnovea/comfyui-ADN-image-toolbox`, install it, and restart ComfyUI.
 
 ### Manual Installation
 
@@ -129,7 +133,7 @@ Pause workflow execution for a configurable duration (`0.0` to `99.0` seconds) b
    ```
 2. Clone this repository:
    ```bash
-   git clone https://github.com
+   git clone https://github.com/adnovea/comfyui-ADN-image-toolbox
    ```
 3. Install Python dependencies (*if any are listed in `requirements.txt` but currently not required*):
    ```bash
@@ -143,12 +147,20 @@ Pause workflow execution for a configurable duration (`0.0` to `99.0` seconds) b
 ## Repository Structure
 
 ```text
-+-- __init__.py          # Node mappings and WEB_DIRECTORY registration
-+-- pyproject.toml       # Comfy Registry metadata
-+-- requirements.txt     # Python package dependencies
-+-- web/                 # ComfyUI frontend extensions (node buttons & UI hooks)
-+-- web_viewer/          # Standalone HTML/JS/CSS viewer & i18n locale files
-+-- docs/                # Workflow screenshots and documentation
++-- __init__.py            # Node mappings and WEB_DIRECTORY registration
++-- image_analysis.py      # Image analysis nodes
++-- image_io.py            # Image load/Save nodes
++-- image_processing.py    # Image processing nodess
++-- image_websocket.py     # Remote web display node
++-- osm_locator.py         # Geo tagging node
++-- utilities.py           # Utility nodes
++-- README.md              # This file
++-- pyproject.toml         # Comfy Registry metadata
++-- requirements.txt       # Python package dependencies
++-- docs/                  # Workflow screenshots and documentation
++-- web/                   # ComfyUI frontend extensions (node buttons & UI hooks)
++-- web_viewer/            # Standalone HTML/JS/CSS viewer & i18n locale files
++-- workflows/             # JSON workflow examples
 ```
 
 ---
