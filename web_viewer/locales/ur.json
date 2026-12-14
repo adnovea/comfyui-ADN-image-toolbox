@@ -1,0 +1,14 @@
+{
+  "title": "ملٹی امیج ویوئر (ADN)",
+  "grid_btn": "گرڈ (بیچ)",
+  "single_btn": "فل اسکرین",
+  "keep_history": "ہسٹری محفوظ رکھیں",
+  "clear_btn": "صاف کریں",
+  "status_disconnected": "منقطع",
+  "status_connected": "منسلک",
+  "status_reconnecting": "دوبارہ منسلک ہو رہا ہے...",
+  "counter_zero": "0 تصاویر",
+  "counter_one": "1 تصویر",
+  "counter_many": "{count} تصاویر",
+  "zoom_label": "زوم: {pct}%"
+}

@@ -1,0 +1,14 @@
+{
+  "title": "মাল্টি-ইমেজ ভিউয়ার (ADN)",
+  "grid_btn": "গ্রিড (ব্যাচ)",
+  "single_btn": "ফুলস্ক্রিন",
+  "keep_history": "ইতিহাস রাখুন",
+  "clear_btn": "মুছে ফেলুন",
+  "status_disconnected": "সংযোগ বিচ্ছিন্ন",
+  "status_connected": "সংযুক্ত",
+  "status_reconnecting": "পুনরায় সংযোগ করা হচ্ছে...",
+  "counter_zero": "০টি ছবি",
+  "counter_one": "১টি ছবি",
+  "counter_many": "{count}টি ছবি",
+  "zoom_label": "জুম: {pct}%"
+}

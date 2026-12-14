@@ -1,0 +1,14 @@
+{
+  "title": "मल्टी-इमेज व्यूअर (ADN)",
+  "grid_btn": "ग्रिड (बैच)",
+  "single_btn": "फुलस्क्रीन",
+  "keep_history": "इतिहास सहेजें",
+  "clear_btn": "साफ़ करें",
+  "status_disconnected": "डिस्कनेक्टेड",
+  "status_connected": "कनेक्टेड",
+  "status_reconnecting": "पुनः कनेक्ट हो रहा है...",
+  "counter_zero": "0 छवियाँ",
+  "counter_one": "1 छवि",
+  "counter_many": "{count} छवियाँ",
+  "zoom_label": "ज़ूम: {pct}%"
+}

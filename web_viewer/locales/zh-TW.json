@@ -1,0 +1,14 @@
+{
+  "title": "多圖檢視器 (ADN)",
+  "grid_btn": "格狀（批次）",
+  "single_btn": "全螢幕",
+  "keep_history": "保留歷史紀錄",
+  "clear_btn": "清除",
+  "status_disconnected": "已中斷連線",
+  "status_connected": "已連線",
+  "status_reconnecting": "正在重新連線...",
+  "counter_zero": "0 張圖片",
+  "counter_one": "1 張圖片",
+  "counter_many": "{count} 張圖片",
+  "zoom_label": "縮放：{pct}%"
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Visualizador de Múltiplas Imagens (ADN)",
+  "grid_btn": "Grelha (Lote)",
+  "single_btn": "Ecrã inteiro",
+  "keep_history": "Manter histórico",
+  "clear_btn": "Limpar",
+  "status_disconnected": "Desligado",
+  "status_connected": "Ligado",
+  "status_reconnecting": "A restabelecer ligação...",
+  "counter_zero": "0 imagens",
+  "counter_one": "1 imagem",
+  "counter_many": "{count} imagens",
+  "zoom_label": "Zoom: {pct}%"
+}

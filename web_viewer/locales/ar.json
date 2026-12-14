@@ -1,0 +1,14 @@
+{
+  "title": "عارض الصور المتعددة (ADN)",
+  "grid_btn": "شبكة (دفعة)",
+  "single_btn": "ملء الشاشة",
+  "keep_history": "الاحتفاظ بالسجل",
+  "clear_btn": "مسح",
+  "status_disconnected": "غير متصل",
+  "status_connected": "متصل",
+  "status_reconnecting": "جارٍ إعادة الاتصال...",
+  "counter_zero": "0 صور",
+  "counter_one": "صورة واحدة",
+  "counter_many": "{count} صور",
+  "zoom_label": "التكبير: {pct}%"
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Penampil Multi-Gambar (ADN)",
+  "grid_btn": "Kisi (Batch)",
+  "single_btn": "Layar penuh",
+  "keep_history": "Simpan riwayat",
+  "clear_btn": "Hapus",
+  "status_disconnected": "Terputus",
+  "status_connected": "Terhubung",
+  "status_reconnecting": "Menyambungkan kembali...",
+  "counter_zero": "0 gambar",
+  "counter_one": "1 gambar",
+  "counter_many": "{count} gambar",
+  "zoom_label": "Zoom: {pct}%"
+}

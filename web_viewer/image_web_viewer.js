@@ -1,14 +1,14 @@
 /* ==============================================================================
   Module Name   : image_web_viewer.js
   Author        : ADN
-  Version       : 1.8.0
-  Date          : December 13 2026
+  Version       : 1.9.0
+  Date          : December 14 2026
   Environment   : ComfyUI (Custom Nodes)
   Dependencies  : locales/*.json
   
   Description :
     ComfyUI frontend extension to expose image using a http://<server>:<port>
-    using web socket, with automatic i18n localization.
+    using web socket, with automatic i18n localization and language selector.
    ============================================================================== */
 
 // ==============================================================================
@@ -29,8 +29,27 @@ const DEFAULT_TRANSLATIONS = {
     zoom_label: "Zoom: {pct}%"
 };
 
+const SUPPORTED_LANGUAGES = [
+    { code: "en", file: "en", label: "English" },
+    { code: "fr", file: "fr", label: "Français" },
+    { code: "de", file: "de", label: "Deutsch" },
+    { code: "es", file: "es", label: "Español" },
+    { code: "it", file: "it", label: "Italiano" },
+    { code: "pt", file: "pt", label: "Português" },
+    { code: "zh", file: "zh", label: "简体中文" },
+    { code: "zh-tw", file: "zh-TW", label: "繁體中文" },
+    { code: "hi", file: "hi", label: "हिन्दी" },
+    { code: "id", file: "id", label: "Bahasa Indonesia" },
+    { code: "ar", file: "ar", label: "العربية" },
+    { code: "bn", file: "bn", label: "বাংলা" },
+    { code: "ja", file: "ja", label: "日本語" },
+    { code: "ko", file: "ko", label: "한국어" },
+    { code: "ur", file: "ur", label: "اردو" }
+];
+
 let currentLang = "en";
 let translations = { ...DEFAULT_TRANSLATIONS };
+let wsConnectionState = "disconnected";
 
 /**
  * Translates a key and interpolates optional {param} placeholders.
@@ -47,7 +66,57 @@ function t(key, params = {}) {
 }
 
 /**
- * Applies loaded translations to all DOM elements carrying a [data-i18n] attribute.
+ * Resolves a language tag to a supported language entry.
+ * @param {string} rawLang - Raw browser or URL language tag.
+ * @returns {{code: string, file: string, label: string}}
+ */
+function resolveSupportedLanguage(rawLang) {
+    const normalized = String(rawLang || "en").trim().toLowerCase();
+    const exact = SUPPORTED_LANGUAGES.find((item) => item.code === normalized);
+    if (exact) {
+        return exact;
+    }
+    const base = normalized.split("-")[0];
+    const baseMatch = SUPPORTED_LANGUAGES.find((item) => item.code === base);
+    return baseMatch || SUPPORTED_LANGUAGES.find((item) => item.code === "en");
+}
+
+/**
+ * Updates the WebSocket status label using the active translation dictionary.
+ */
+function updateConnectionStatusUI() {
+    if (!statusEl) {
+        return;
+    }
+    if (wsConnectionState === "connected") {
+        statusEl.textContent = t("status_connected");
+    } else if (wsConnectionState === "reconnecting") {
+        statusEl.textContent = t("status_reconnecting");
+    } else {
+        statusEl.textContent = t("status_disconnected");
+    }
+}
+
+/**
+ * Updates the image counter label using the active translation dictionary.
+ */
+function updateCounterUI() {
+    if (!counterEl) {
+        return;
+    }
+    const count = imagesList.length;
+    if (count === 0) {
+        counterEl.textContent = t("counter_zero");
+    } else if (count === 1) {
+        counterEl.textContent = t("counter_one");
+    } else {
+        counterEl.textContent = t("counter_many", { count });
+    }
+}
+
+/**
+ * Applies loaded translations to all DOM elements carrying a [data-i18n] attribute
+ * and refreshes dynamic UI labels.
  */
 function applyTranslationsToDOM() {
     document.documentElement.lang = currentLang;
@@ -57,36 +126,104 @@ function applyTranslationsToDOM() {
             el.textContent = t(key);
         }
     });
+    updateConnectionStatusUI();
+    updateCounterUI();
+    updateToolbarInfo();
 }
 
 /**
- * Detects browser or URL language, loads locales/{lang}.json, and applies translations.
+ * Loads locales/{file}.json for the requested language and applies translations.
+ * @param {string} rawLang - Language code to load.
+ */
+async function loadLanguage(rawLang) {
+    const entry = resolveSupportedLanguage(rawLang);
+
+    try {
+        const response = await fetch(`/locales/${entry.file}.json`, { cache: "no-cache" });
+        if (response.ok) {
+            const loaded = await response.json();
+            translations = { ...DEFAULT_TRANSLATIONS, ...loaded };
+            currentLang = entry.code;
+        } else if (entry.code !== "en") {
+            const fallbackResponse = await fetch("/locales/en.json", { cache: "no-cache" });
+            if (fallbackResponse.ok) {
+                translations = { ...DEFAULT_TRANSLATIONS, ...(await fallbackResponse.json()) };
+            } else {
+                translations = { ...DEFAULT_TRANSLATIONS };
+            }
+            currentLang = "en";
+        } else {
+            translations = { ...DEFAULT_TRANSLATIONS };
+            currentLang = "en";
+        }
+    } catch (err) {
+        console.warn(`[i18n] Could not load locale '${entry.file}', using built-in English fallback.`, err);
+        translations = { ...DEFAULT_TRANSLATIONS };
+        currentLang = "en";
+    }
+
+    const selectEl = document.getElementById("lang-select");
+    if (selectEl && selectEl.value !== currentLang) {
+        selectEl.value = currentLang;
+    }
+
+    applyTranslationsToDOM();
+}
+
+/**
+ * Populates or injects the language dropdown selector in the toolbar.
+ */
+function initLanguageSelector() {
+    let selectEl = document.getElementById("lang-select");
+
+    if (!selectEl) {
+        selectEl = document.createElement("select");
+        selectEl.id = "lang-select";
+        selectEl.setAttribute("aria-label", "Language");
+        selectEl.style.backgroundColor = "#2a2a2a";
+        selectEl.style.color = "#e0e0e0";
+        selectEl.style.border = "1px solid #444";
+        selectEl.style.borderRadius = "4px";
+        selectEl.style.padding = "3px 6px";
+        selectEl.style.fontSize = "12px";
+        selectEl.style.cursor = "pointer";
+        selectEl.style.marginLeft = "8px";
+
+        const toolbarEl = document.querySelector(".toolbar, #toolbar, header") || (statusEl ? statusEl.parentElement : null);
+        if (toolbarEl) {
+            if (statusEl && statusEl.parentElement === toolbarEl) {
+                toolbarEl.insertBefore(selectEl, statusEl);
+            } else {
+                toolbarEl.appendChild(selectEl);
+            }
+        }
+    }
+
+    selectEl.innerHTML = "";
+    SUPPORTED_LANGUAGES.forEach((lang) => {
+        const option = document.createElement("option");
+        option.value = lang.code;
+        option.textContent = lang.label;
+        selectEl.appendChild(option);
+    });
+
+    selectEl.value = currentLang;
+    selectEl.addEventListener("change", async (event) => {
+        await loadLanguage(event.target.value);
+    });
+}
+
+/**
+ * Detects browser or URL language, initializes the selector, and loads translations.
  */
 async function initI18n() {
     const urlParams = new URLSearchParams(window.location.search);
     const forcedLang = urlParams.get("lang");
-    const browserLang = (navigator.language || navigator.userLanguage || "en").split("-")[0].toLowerCase();
-    const targetLang = (forcedLang || browserLang || "en").toLowerCase();
+    const browserLang = navigator.language || navigator.userLanguage || "en";
+    const initialLang = forcedLang || browserLang;
 
-    try {
-        const response = await fetch(`/locales/${targetLang}.json`, { cache: "no-cache" });
-        if (response.ok) {
-            const loaded = await response.json();
-            translations = { ...DEFAULT_TRANSLATIONS, ...loaded };
-            currentLang = targetLang;
-        } else if (targetLang !== "en") {
-            const fallbackResponse = await fetch("/locales/en.json", { cache: "no-cache" });
-            if (fallbackResponse.ok) {
-                translations = { ...DEFAULT_TRANSLATIONS, ...(await fallbackResponse.json()) };
-            }
-            currentLang = "en";
-        }
-    } catch (err) {
-        console.warn(`[i18n] Could not load locale '${targetLang}', using built-in English fallback.`, err);
-        currentLang = "en";
-    }
-
-    applyTranslationsToDOM();
+    await loadLanguage(initialLang);
+    initLanguageSelector();
 }
 
 // ==============================================================================
@@ -160,6 +297,9 @@ function getCurrentFullscreenTarget() {
  * Updates the zoom percentage and filename indicators in the toolbar.
  */
 function updateToolbarInfo() {
+    if (!zoomInfoEl || !filenameInfoEl) {
+        return;
+    }
     if (currentMode !== "single" || imagesList.length === 0) {
         zoomInfoEl.style.display = "none";
         filenameInfoEl.style.display = "none";
@@ -362,14 +502,7 @@ function renderGallery() {
     viewerEl.innerHTML = "";
     navButtons.forEach((btn) => viewerEl.appendChild(btn));
 
-    const count = imagesList.length;
-    if (count === 0) {
-        counterEl.textContent = t("counter_zero");
-    } else if (count === 1) {
-        counterEl.textContent = t("counter_one");
-    } else {
-        counterEl.textContent = t("counter_many", { count });
-    }
+    updateCounterUI();
 
     imagesList.forEach((imgObj, index) => {
         const card = document.createElement("div");
@@ -454,13 +587,15 @@ function connectWebSocket() {
     const ws = new WebSocket(`ws://${location.host}/ws`);
 
     ws.onopen = () => {
-        statusEl.textContent = t("status_connected");
+        wsConnectionState = "connected";
         statusEl.className = "connected";
+        updateConnectionStatusUI();
     };
 
     ws.onclose = () => {
-        statusEl.textContent = t("status_reconnecting");
+        wsConnectionState = "reconnecting";
         statusEl.className = "";
+        updateConnectionStatusUI();
         setTimeout(connectWebSocket, 1500);
     };
 
