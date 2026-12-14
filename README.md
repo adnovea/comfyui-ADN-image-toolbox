@@ -12,16 +12,22 @@ A modular suite of 10 custom nodes for **ComfyUI** designed for image loading, t
 * **Image Correction**: Apply non-destructive exposure, contrast, gamma, saturation, sharpness, and color balance adjustments directly within your workflow.
 * **Metadata & Geotagging**: Build structured EXIF/IPTC metadata payloads and resolve geographic coordinates via OpenStreetMap.
 * **Remote Web Preview**: Stream generated images in real time to any local or LAN web browser through an embedded HTTP/WebSocket viewer.
-* 
 
-![batch image processing.jpg](https://github.com/adnovea/comfyui-ADN-image-toolbox/blob/main/docs/batch%20image%20processing.jpg?raw=true)
-*General [workflow](./workflows/ADN_Batch_Image_Processing.json) for old slide restoration combining batch loading, image correction, image description, geolocation, metadata tagging, and saving.*
+<br>
 
+<p align="center">
+<img src="./docs/batch%20image%20processing.jpg?raw=true" width="500" />
+</p>
 
+*General [workflow](./workflows/ADN_Batch_Image_Processing.json) for old **slide restoration** combining batch loading, image correction, image description, geolocation, metadata tagging, and saving.*
 
-![](./docs/image%20colorisation.jpg)
+<br>
 
-*General [workflow](./workflows/ADN_Slide_Restoration_Krea.json) for Black & White photo colorization combining AI color regeneration with Krea2 Edit, batch loading, image correction, image description, location, metadata tagging, and saving.**
+<p align="center">
+<img src="./docs/image%20colorisation.jpg?raw=true" width="500" />
+</p>
+
+*General [workflow](./workflows/ADN_Slide_Restoration_Krea.json) for Black & White **photo colorization** combining AI color regeneration with Krea2 Edit, batch loading, image correction, image description, location, metadata tagging, and saving.*
 
 ---
 
@@ -34,9 +40,10 @@ A modular suite of 10 custom nodes for **ComfyUI** designed for image loading, t
 Load single images from `input`, `output`, or custom directories* with automatic EXIF orientation handling, and perform standard tonal and color adjustments (*brightness, contrast, gamma, saturation, sharpness, and RGB balance*) directly inside ComfyUI.
 
 **use a primitive STRING node to select a not listed folder. Defined folder must be accessible by Comfyui.
-
-![basic image correction.jpg](https://github.com/adnovea/comfyui-ADN-image-toolbox/blob/main/docs/basic%20image%20correction.jpg?raw=true)
-
+<br>
+<p align="center">
+<img src="./docs/basic%20image%20correction.jpg?raw=true" width="500" />
+</p>
 ---
 
 ### 2. Batch Image Processing & Saving
@@ -46,9 +53,10 @@ Load single images from `input`, `output`, or custom directories* with automatic
 Iterate through folders of images sequentially or in batches, apply consistent processing pipelines across all files, and export results in PNG, JPEG, or WebP formats with customizable naming tokens, subfolder routing, and optional dry-run previewing. 
 
 Image Saver node can also stores the Comfyui workflow into the image file for later drag-drop into the Comfyui interface for retrieving the workflow (*warning: there are some size limitations*).
-
-![batch image correction.jpg](https://github.com/adnovea/comfyui-ADN-image-toolbox/blob/main/docs/batch%20image%20correction.jpg?raw=true)
-
+<br>
+<p align="center">
+<img src="./docs/batch%20image%20correction.jpg?raw=true" width="500" />
+</p>
 ---
 
 ### 3. Automated Image Correction & Restoration
@@ -64,9 +72,10 @@ Fuse objective pixel statistics (*radiometric luminance, percentile levels, RGB 
 **Nodes:** `Metadata Builder (ADN)`, `GetOSM Coordinate (ADN)`
 
 Query OpenStreetMap (`Nominatim`) to retrieve latitude and longitude coordinates from a place name or address, and embed clean EXIF/IPTC tags (author, copyright, description, keywords, and GPS coordinates) directly into saved image files.
-
-![geo tagging.jpg](https://github.com/adnovea/comfyui-ADN-image-toolbox/blob/main/docs/geo%20tagging.jpg?raw=true)
-
+<br>
+<p align="center">
+<img src="./docs/geo%20tagging.jpg?raw=true" width="500" />
+</p>
 ---
 
 ### 5. Remote Web Browser Preview
@@ -74,9 +83,10 @@ Query OpenStreetMap (`Nominatim`) to retrieve latitude and longitude coordinates
 **Nodes:** `Image Web Preview (ADN)`
 
 Start a lightweight HTTP and WebSocket server directly from the node to stream rendered batches to a secondary monitor, tablet, or another workstation on your local network. Includes a responsive multilingual Grid/Fullscreen viewer, interactive zoom and pan, filename captions, and hover metadata inspection.
-
-![remote display.jpg](https://github.com/adnovea/comfyui-ADN-image-toolbox/blob/main/docs/remote%20display.jpg?raw=true)
-
+<br>
+<p align="center">
+<img src="./docs/remote%20display.jpg?raw=true" width="500" />
+</p>
 ---
 
 ### 6. Workflow Utilities
