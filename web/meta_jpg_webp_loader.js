@@ -87,37 +87,55 @@ function extractJpegExifUserComment(buffer) {
     if (view.byteLength < 4 || view.getUint16(0) !== 0xFFD8) return null;
 
     let offset = 2;
-    while (offset + 4 <= view.byteLength) {
-        const marker = view.getUint16(offset);
-        offset += 2;
+    while (offset + 2 <= view.byteLength) {
+        // Every JPEG marker must begin with 0xFF
+        if (view.getUint8(offset) !== 0xFF) break;
+
+        // Skip optional 0xFF fill bytes preceding a marker (ITU-T T.81)
+        while (offset < view.byteLength && view.getUint8(offset) === 0xFF) {
+            offset++;
+        }
+        if (offset >= view.byteLength) break;
+
+        const markerByte = view.getUint8(offset);
+        offset += 1;
+
+        // Stop scanning once Start of Scan (SOS, 0xFFDA) or End of Image (EOI, 0xFFD9) is reached
+        if (markerByte === 0xDA || markerByte === 0xD9) {
+            break;
+        }
+
+        // Skip standalone markers without a length field (TEM 0x01, RST0-RST7 0xD0-0xD7, SOI 0xD8)
+        if (markerByte === 0x01 || (markerByte >= 0xD0 && markerByte <= 0xD8)) {
+            continue;
+        }
+
+        // Ensure 2 bytes are available for the segment length
+        if (offset + 2 > view.byteLength) break;
+        const length = view.getUint16(offset);
+        if (length < 2 || offset + length > view.byteLength) break;
 
         // Check for APP1 marker (0xFFE1) where EXIF data is stored
-        if (marker === 0xFFE1) {
-            const length = view.getUint16(offset);
-            if (offset + 8 <= view.byteLength) {
-                const exifHeader = String.fromCharCode(
-                    view.getUint8(offset + 2),
-                    view.getUint8(offset + 3),
-                    view.getUint8(offset + 4),
-                    view.getUint8(offset + 5)
-                );
+        if (markerByte === 0xE1 && length >= 8) {
+            const exifHeader = String.fromCharCode(
+                view.getUint8(offset + 2),
+                view.getUint8(offset + 3),
+                view.getUint8(offset + 4),
+                view.getUint8(offset + 5)
+            );
 
-                if (exifHeader === "Exif") {
-                    // TIFF header starts 8 bytes after the APP1 marker length field
-                    return parseTiffUserComment(view, offset + 8);
-                }
+            if (exifHeader === "Exif" && view.getUint16(offset + 6) === 0x0000) {
+                // TIFF header starts 8 bytes after the APP1 marker length field
+                return parseTiffUserComment(view, offset + 8);
             }
-            offset += length;
-        } else if ((marker & 0xFF00) !== 0xFF00) {
-            // Stop parsing if an invalid JPEG marker is encountered
-            break;
-        } else {
-            // Skip non-APP1 markers by advancing by their payload length
-            offset += view.getUint16(offset);
         }
+
+        // Advance past the current segment payload
+        offset += length;
     }
     return null;
 }
+
 
 /**
  * Extracts and decodes the EXIF UserComment (tag 0x9286) from a WebP (RIFF) ArrayBuffer.
@@ -202,7 +220,15 @@ app.registerExtension({
                             : extractWebpExifUserComment(buffer);
 
                         if (rawComment) {
-                            const data = JSON.parse(rawComment);
+                            // Strip trailing null padding bytes and sanitize non-standard NaN/Infinity tokens
+                            const sanitizedComment = rawComment
+                                .replace(/\0+$/, "")
+                                .replace(/:\s*-?Infinity\b/g, ": null")
+                                .replace(/:\s*NaN\b/g, ": null")
+                                .replace(/\[\s*NaN\b/g, "[null")
+                                .replace(/,\s*NaN\b/g, ", null");
+
+                            const data = JSON.parse(sanitizedComment);
 
                             // If a valid ComfyUI workflow object is present, load graph onto canvas
                             if (data && data.workflow) {

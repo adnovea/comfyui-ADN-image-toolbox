@@ -388,26 +388,49 @@ def _build_metadata_payloads(metadata_json, save_workflow, prompt, extra_pnginfo
 
     # 2. Process ComfyUI Workflow & Prompt metadata
     if save_workflow and not args.disable_metadata:
+        def _clean_json_values(obj):
+            """Recursively replace non-standard JSON floats (NaN, Infinity, -Infinity) with None (null)."""
+            # Check for float values that are invalid in strict RFC 8259 JSON (NaN != NaN)
+            if isinstance(obj, float):
+                return None if (obj != obj or obj == float("inf") or obj == float("-inf")) else obj
+            # Recursively sanitize dictionary values
+            if isinstance(obj, dict):
+                return {k: _clean_json_values(v) for k, v in obj.items()}
+            # Recursively sanitize list or tuple elements
+            if isinstance(obj, (list, tuple)):
+                return [_clean_json_values(v) for v in obj]
+            return obj
+
         workflow_meta = {}
+
+        # Sanitize and embed the ComfyUI execution prompt dictionary
         if prompt is not None:
-            workflow_meta["prompt"] = prompt
-            png_info.add_text("prompt", json.dumps(prompt))
+            clean_prompt = _clean_json_values(prompt)
+            workflow_meta["prompt"] = clean_prompt
+            png_info.add_text("prompt", json.dumps(clean_prompt))
             has_png_info = True
+
+        # Sanitize and embed extra PNG/workflow metadata entries (e.g., visual graph "workflow")
         if extra_pnginfo is not None:
             for key, value in extra_pnginfo.items():
-                workflow_meta[key] = value
-                png_info.add_text(key, json.dumps(value))
+                clean_value = _clean_json_values(value)
+                workflow_meta[key] = clean_value
+                png_info.add_text(key, json.dumps(clean_value))
                 has_png_info = True
 
+        # Serialize combined workflow metadata into EXIF UserComment (tag 0x9286) for JPEG/WebP
         if workflow_meta:
+            # Compact JSON serialization (no extra whitespace) to maximize space inside the 64 KB EXIF limit
             json_dump = json.dumps(workflow_meta, ensure_ascii=True, separators=(",", ":"))
             user_comment = b"ASCII\x00\x00\x00" + json_dump.encode("ascii")
 
+            # Fallback to visual workflow only if combined prompt + workflow exceeds 64,000 bytes
             if len(user_comment) > 64000 and "workflow" in workflow_meta:
                 print("[Image_Saver_Node] Combined metadata > 64 KB, falling back to workflow-only.")
                 json_dump = json.dumps({"workflow": workflow_meta["workflow"]}, ensure_ascii=True, separators=(",", ":"))
                 user_comment = b"ASCII\x00\x00\x00" + json_dump.encode("ascii")
 
+            # Store in Exif.UserComment if within the 64 KB APP1 segment budget
             if len(user_comment) <= 64000:
                 exif_dict["Exif"][piexif.ExifIFD.UserComment] = user_comment
                 has_exif_data = True
@@ -878,6 +901,7 @@ class Image_Saver_Node:
                 save_kwargs["xmp"] = xmp_bytes
             pil_img.save(out_path, format="WEBP", **save_kwargs)
 
+
     def save_images(
         self,
         image,
@@ -945,10 +969,14 @@ class Image_Saver_Node:
                     "type": root_type,
                 })
         else:
-            # Dry-run mode: save lightweight temporary files in ComfyUI/temp for inline UI preview
+            # Dry-run mode: save temporary files in ComfyUI/temp with workflow ALWAYS embedded
             temp_dir = folder_paths.get_temp_directory()
             os.makedirs(temp_dir, exist_ok=True)
             rand_id = random.randint(100000, 999999)
+
+            _, _, temp_png_info = _build_metadata_payloads(
+                None, True, prompt, extra_pnginfo
+            )
 
             # Compute the target path that would be used if saving were active
             counter = 1
@@ -960,7 +988,10 @@ class Image_Saver_Node:
                 temp_filename = f"adn_preview_{rand_id}_{idx}.png"
                 temp_path = os.path.join(temp_dir, temp_filename)
                 img_array = np.clip(255.0 * image[idx].cpu().numpy(), 0, 255).astype(np.uint8)
-                Image.fromarray(img_array).save(temp_path, format="PNG", compress_level=1)
+                save_kwargs = {"compress_level": 1}
+                if temp_png_info is not None:
+                    save_kwargs["pnginfo"] = temp_png_info
+                Image.fromarray(img_array).save(temp_path, format="PNG", **save_kwargs)
                 ui_images.append({
                     "filename": temp_filename,
                     "subfolder": "",
@@ -973,7 +1004,6 @@ class Image_Saver_Node:
             "ui": {"images": ui_images},
             "result": (final_out_path,),
         }
-
 
 
 # ==============================================================================

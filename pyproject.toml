@@ -1,7 +1,7 @@
 [project]
 name = "adn_image-toolbox"
 description = "Image processing custom nodes for ComfyUI (ADN)"
-version = "1.0.0"
+version = "1.0.1"
 license = { file = "LICENSE" }
 dependencies = [] # e.g., ["numpy", "opencv-python"] if you use external libraries
 
