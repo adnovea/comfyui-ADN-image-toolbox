@@ -91,9 +91,13 @@ Query OpenStreetMap (`Nominatim`) to retrieve latitude and longitude coordinates
 Start a lightweight HTTP and WebSocket server directly from the node to stream rendered batches to a secondary monitor, tablet, or another workstation on your local network. Includes a responsive multilingual Grid/Fullscreen viewer, interactive zoom and pan, filename captions, and hover metadata inspection.
 <br>
 
+* Ideal for dual-display setups, this node allows real-time monitoring of image generation outputs.*
+  <br>
+
 <p align="center">
 <img src="./docs/remote%20display.jpg?raw=true" width="500" />
 </p>
+
 ---
 
 ### 6. Workflow Utilities
