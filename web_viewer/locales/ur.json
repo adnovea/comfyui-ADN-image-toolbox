@@ -1,8 +1,12 @@
 {
-  "title": "ملٹی امیج ویوئر (ADN)",
+  "title": "Multi-Image Viewer ADN",
   "grid_btn": "گرڈ (بیچ)",
   "single_btn": "فل اسکرین",
   "keep_history": "ہسٹری محفوظ رکھیں",
+  "history_all": "تمام ہسٹری محفوظ رکھیں",
+  "history_50": "آخری 50 تصاویر محفوظ رکھیں",
+  "history_20": "آخری 20 تصاویر محفوظ رکھیں",
+  "history_none": "کوئی نہیں",
   "clear_btn": "صاف کریں",
   "status_disconnected": "منقطع",
   "status_connected": "منسلک",
@@ -10,5 +14,11 @@
   "counter_zero": "0 تصاویر",
   "counter_one": "1 تصویر",
   "counter_many": "{count} تصاویر",
-  "zoom_label": "زوم: {pct}%"
+  "zoom_label": "زوم: {pct}%",
+  "info_btn_title": "متعلق",
+  "about_description": "WebSocket کے ذریعے ComfyUI کے لیے ریئل ٹائم ویب امیج ویور۔<br><br><b>انتباہ</b>: <i>چونکہ تصاویر RAM میموری میں محفوظ ہوتی ہیں، اس لیے آپ کے ہارڈ ویئر کی ترتیب کے مطابق، تصاویر کی بڑی تعداد ڈسپلے کو سست یا منجمد کر سکتی ہے۔</i>",
+  "about_date_label": "تاریخ",
+  "about_credits_label": "کریڈٹس",
+  "about_copyright_label": "لائسنس",
+  "about_close_btn": "بند کریں"
 }

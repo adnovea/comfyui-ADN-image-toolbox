@@ -1,8 +1,12 @@
 {
-  "title": "Multi-Bildbetrachter (ADN)",
+  "title": "Multi-Image Viewer ADN",
   "grid_btn": "Raster (Batch)",
   "single_btn": "Vollbild",
   "keep_history": "Verlauf behalten",
+  "history_all": "Gesamten Verlauf behalten",
+  "history_50": "Letzte 50 Bilder behalten",
+  "history_20": "Letzte 20 Bilder behalten",
+  "history_none": "Keine",
   "clear_btn": "Löschen",
   "status_disconnected": "Getrennt",
   "status_connected": "Verbunden",
@@ -10,5 +14,11 @@
   "counter_zero": "0 Bilder",
   "counter_one": "1 Bild",
   "counter_many": "{count} Bilder",
-  "zoom_label": "Zoom: {pct}%"
+  "zoom_label": "Zoom: {pct}%",
+  "info_btn_title": "Über",
+  "about_description": "Echtzeit-Web-Bildbetrachter für ComfyUI über WebSocket.<br><br><b>ACHTUNG</b>: <i>Da die Bilder im Arbeitsspeicher (RAM) abgelegt werden, kann eine große Anzahl von Bildern je nach Hardwarekonfiguration die Anzeige verlangsamen oder blockieren.</i>",
+  "about_date_label": "Datum",
+  "about_credits_label": "Credits",
+  "about_copyright_label": "Lizenz",
+  "about_close_btn": "Schließen"
 }

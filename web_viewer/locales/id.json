@@ -1,14 +1,24 @@
 {
-  "title": "Penampil Multi-Gambar (ADN)",
+  "title": "Multi-Image Viewer ADN",
   "grid_btn": "Kisi (Batch)",
-  "single_btn": "Layar penuh",
+  "single_btn": "Layar Penuh",
   "keep_history": "Simpan riwayat",
+  "history_all": "Simpan semua riwayat",
+  "history_50": "Simpan 50 gambar terakhir",
+  "history_20": "Simpan 20 gambar terakhir",
+  "history_none": "Tidak ada",
   "clear_btn": "Hapus",
   "status_disconnected": "Terputus",
   "status_connected": "Terhubung",
-  "status_reconnecting": "Menyambungkan kembali...",
+  "status_reconnecting": "Menghubungkan kembali...",
   "counter_zero": "0 gambar",
   "counter_one": "1 gambar",
   "counter_many": "{count} gambar",
-  "zoom_label": "Zoom: {pct}%"
+  "zoom_label": "Perbesaran: {pct}%",
+  "info_btn_title": "Tentang",
+  "about_description": "Penampil gambar web waktu nyata untuk ComfyUI melalui WebSocket.<br><br><b>PERHATIAN</b>: <i>Karena gambar disimpan di memori RAM, tergantung pada konfigurasi perangkat keras Anda, jumlah gambar yang banyak dapat memperlambat atau memblokir tampilan.</i>",
+  "about_date_label": "Tanggal",
+  "about_credits_label": "Kredit",
+  "about_copyright_label": "Lisensi",
+  "about_close_btn": "Tutup"
 }

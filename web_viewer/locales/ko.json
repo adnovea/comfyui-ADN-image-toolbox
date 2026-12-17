@@ -1,8 +1,12 @@
 {
-  "title": "다중 이미지 뷰어 (ADN)",
+  "title": "Multi-Image Viewer ADN",
   "grid_btn": "그리드 (배치)",
   "single_btn": "전체 화면",
   "keep_history": "기록 유지",
+  "history_all": "모든 기록 유지",
+  "history_50": "최근 이미지 50개 유지",
+  "history_20": "최근 이미지 20개 유지",
+  "history_none": "없음",
   "clear_btn": "지우기",
   "status_disconnected": "연결 끊김",
   "status_connected": "연결됨",
@@ -10,5 +14,11 @@
   "counter_zero": "이미지 0개",
   "counter_one": "이미지 1개",
   "counter_many": "이미지 {count}개",
-  "zoom_label": "확대/축소: {pct}%"
+  "zoom_label": "확대/축소: {pct}%",
+  "info_btn_title": "정보",
+  "about_description": "WebSocket을 통해 ComfyUI용 실시간 웹 이미지 뷰어를 제공합니다.<br><br><b>주의</b>: <i>이미지가 RAM 메모리에 저장되므로 하드웨어 구성에 따라 이미지 수가 많으면 표시 속도가 느려지거나 멈출 수 있습니다.</i>",
+  "about_date_label": "날짜",
+  "about_credits_label": "제작진",
+  "about_copyright_label": "라이선스",
+  "about_close_btn": "닫기"
 }

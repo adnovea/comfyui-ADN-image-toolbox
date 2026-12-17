@@ -1,7 +1,7 @@
 /* ==============================================================================
   Module Name   : image_web_viewer.js
   Author        : ADN
-  Version       : 1.9.0
+  Version       : 1.9.1
   Date          : December 14 2026
   Environment   : ComfyUI (Custom Nodes)
   Dependencies  : locales/*.json
@@ -12,6 +12,15 @@
    ============================================================================== */
 
 // ==============================================================================
+// APPLICATION METADATA
+// ==============================================================================
+const VIEWER_NAME = "Image Viewer ADN";
+const VIEWER_VERSION = "v1.0.0";
+const VIEWER_DATE = "December 14 2026";
+const VIEWER_CREDITS = "AdNovea® - 2026";
+const VIEWER_COPYRIGHT = "Licence GPL3";
+
+// ==============================================================================
 // INTERNATIONALIZATION (i18n)
 // ==============================================================================
 const DEFAULT_TRANSLATIONS = {
@@ -19,6 +28,10 @@ const DEFAULT_TRANSLATIONS = {
     grid_btn: "Grid (Batch)",
     single_btn: "Fullscreen",
     keep_history: "Keep history",
+    history_all: "Keep all history",
+    history_50: "Keep last 50 images",
+    history_20: "Keep last 20 images",
+    history_none: "None",
     clear_btn: "Clear",
     status_disconnected: "Disconnected",
     status_connected: "Connected",
@@ -26,7 +39,13 @@ const DEFAULT_TRANSLATIONS = {
     counter_zero: "0 images",
     counter_one: "1 image",
     counter_many: "{count} images",
-    zoom_label: "Zoom: {pct}%"
+    zoom_label: "Zoom: {pct}%",
+    info_btn_title: "About",
+    about_description: "Real-time web image viewer for ComfyUI via WebSocket.",
+    about_date_label: "Date",
+    about_credits_label: "Credits",
+    about_copyright_label: "Copyright",
+    about_close_btn: "Close"
 };
 
 const SUPPORTED_LANGUAGES = [
@@ -115,6 +134,72 @@ function updateCounterUI() {
 }
 
 /**
+ * Populates or refreshes the history limit dropdown options with active translations.
+ */
+function updateHistorySelectorUI() {
+    const historySelectEl = document.getElementById("history-limit-select");
+    if (!historySelectEl) {
+        return;
+    }
+    const currentValue = historySelectEl.value || historyLimitMode;
+    const options = [
+        { value: "all", key: "history_all" },
+        { value: "50", key: "history_50" },
+        { value: "20", key: "history_20" },
+        { value: "none", key: "history_none" }
+    ];
+
+    historySelectEl.innerHTML = "";
+    options.forEach((opt) => {
+        const optionEl = document.createElement("option");
+        optionEl.value = opt.value;
+        optionEl.textContent = t(opt.key);
+        historySelectEl.appendChild(optionEl);
+    });
+    historySelectEl.value = currentValue;
+}
+
+/**
+ * Updates the About popup labels using the active translation dictionary.
+ */
+function updateAboutModalUI() {
+    const infoBtnEl = document.getElementById("info-btn");
+    if (infoBtnEl) {
+        infoBtnEl.title = t("info_btn_title");
+        infoBtnEl.setAttribute("aria-label", t("info_btn_title"));
+    }
+
+    const modalEl = document.getElementById("about-modal");
+    if (!modalEl) {
+        return;
+    }
+
+    const descEl = modalEl.querySelector("[data-about='description']");
+    const dateLabelEl = modalEl.querySelector("[data-about='date-label']");
+    const creditsLabelEl = modalEl.querySelector("[data-about='credits-label']");
+    const copyrightLabelEl = modalEl.querySelector("[data-about='copyright-label']");
+    const closeBtnEl = modalEl.querySelector("[data-about='close-btn']");
+
+    // Modified line: uses innerHTML to render <br> tags from JSON
+    if (descEl) descEl.innerHTML = t("about_description");
+    if (dateLabelEl) dateLabelEl.textContent = t("about_date_label");
+    if (creditsLabelEl) creditsLabelEl.textContent = t("about_credits_label");
+    if (copyrightLabelEl) copyrightLabelEl.textContent = t("about_copyright_label");
+    if (closeBtnEl) closeBtnEl.textContent = t("about_close_btn");
+}
+
+/**
+ * Updates the toggle view mode button label based on the current mode.
+ */
+function updateModeButtonUI() {
+    const toggleBtn = document.getElementById("btn-toggle-mode");
+    if (!toggleBtn) {
+        return;
+    }
+    toggleBtn.textContent = currentMode === "grid" ? t("single_btn") : t("grid_btn");
+}
+
+/**
  * Applies loaded translations to all DOM elements carrying a [data-i18n] attribute
  * and refreshes dynamic UI labels.
  */
@@ -126,10 +211,14 @@ function applyTranslationsToDOM() {
             el.textContent = t(key);
         }
     });
+    updateModeButtonUI();
+    updateHistorySelectorUI();
+    updateAboutModalUI();
     updateConnectionStatusUI();
     updateCounterUI();
     updateToolbarInfo();
 }
+
 
 /**
  * Loads locales/{file}.json for the requested language and applies translations.
@@ -171,6 +260,131 @@ async function loadLanguage(rawLang) {
 }
 
 /**
+ * Replaces the legacy #keep-history checkbox with the history limit selector.
+ */
+function initHistorySelector() {
+    let historySelectEl = document.getElementById("history-limit-select");
+    if (!historySelectEl) {
+        historySelectEl = document.createElement("select");
+        historySelectEl.id = "history-limit-select";
+        historySelectEl.setAttribute("aria-label", "History limit");
+        historySelectEl.style.backgroundColor = "#2a2a2a";
+        historySelectEl.style.color = "#e0e0e0";
+        historySelectEl.style.border = "1px solid #444";
+        historySelectEl.style.borderRadius = "4px";
+        historySelectEl.style.padding = "3px 6px";
+        historySelectEl.style.fontSize = "12px";
+        historySelectEl.style.cursor = "pointer";
+
+        if (keepHistoryEl) {
+            const parentLabel = keepHistoryEl.closest("label");
+            if (parentLabel && parentLabel.parentElement) {
+                parentLabel.parentElement.replaceChild(historySelectEl, parentLabel);
+            } else if (keepHistoryEl.parentElement) {
+                keepHistoryEl.parentElement.replaceChild(historySelectEl, keepHistoryEl);
+            }
+        } else {
+            const clearBtn = document.getElementById("btn-clear");
+            if (clearBtn && clearBtn.parentElement) {
+                clearBtn.parentElement.insertBefore(historySelectEl, clearBtn);
+            }
+        }
+    }
+
+    historySelectEl.value = historyLimitMode;
+    updateHistorySelectorUI();
+
+    historySelectEl.addEventListener("change", (event) => {
+        historyLimitMode = event.target.value;
+        enforceHistoryLimit();
+    });
+}
+
+/**
+ * Creates the circled '?' info button before #status and its modal popup.
+ */
+function initAboutPopup() {
+    if (!document.getElementById("info-btn") && statusEl && statusEl.parentElement) {
+        const infoBtn = document.createElement("button");
+        infoBtn.id = "info-btn";
+        infoBtn.type = "button";
+        infoBtn.textContent = "?";
+        infoBtn.style.width = "20px";
+        infoBtn.style.height = "20px";
+        infoBtn.style.borderRadius = "50%";
+        infoBtn.style.border = "1px solid #888";
+        infoBtn.style.backgroundColor = "#2a2a2a";
+        infoBtn.style.color = "#e0e0e0";
+        infoBtn.style.fontSize = "12px";
+        infoBtn.style.fontWeight = "bold";
+        infoBtn.style.lineHeight = "18px";
+        infoBtn.style.textAlign = "center";
+        infoBtn.style.padding = "0";
+        infoBtn.style.marginRight = "8px";
+        infoBtn.style.cursor = "pointer";
+
+        infoBtn.addEventListener("click", () => toggleAboutModal(true));
+        statusEl.parentElement.insertBefore(infoBtn, statusEl);
+    }
+
+    if (!document.getElementById("about-modal")) {
+        const overlay = document.createElement("div");
+        overlay.id = "about-modal";
+        overlay.style.display = "none";
+        overlay.style.position = "fixed";
+        overlay.style.inset = "0";
+        overlay.style.backgroundColor = "rgba(0, 0, 0, 0.65)";
+        overlay.style.zIndex = "9999";
+        overlay.style.alignItems = "center";
+        overlay.style.justifyContent = "center";
+
+        overlay.innerHTML = `
+            <div style="background:#1e1e1e;color:#e0e0e0;border:1px solid #444;border-radius:8px;padding:20px 24px;max-width:400px;width:90%;box-shadow:0 8px 24px rgba(0,0,0,0.5);font-family:sans-serif;font-size:13px;line-height:1.5;">
+                <div style="font-size:16px;margin-bottom:8px;">
+                    <strong>${escapeHtml(VIEWER_NAME)}</strong> <span style="color:#aaa;font-size:13px;"> &nbsp;${escapeHtml(VIEWER_VERSION)}</span>
+                </div>
+                <p data-about="description" style="margin:0 0 12px 0;color:#ccc;"></p>
+                <div style="border-top:1px solid #333;padding-top:10px;margin-bottom:14px;font-size:12px;color:#bbb;">
+                    <div><strong data-about="date-label"></strong> : ${escapeHtml(VIEWER_DATE)}</div>
+                    <div><strong data-about="credits-label"></strong> : ${escapeHtml(VIEWER_CREDITS)}</div>
+                    <div><strong data-about="copyright-label"></strong> : ${escapeHtml(VIEWER_COPYRIGHT)}</div>
+                </div>
+                <div style="text-align:right;">
+                    <button type="button" data-about="close-btn" style="background:#333;color:#fff;border:1px solid #555;border-radius:4px;padding:5px 14px;cursor:pointer;font-size:12px;"></button>
+                </div>
+            </div>
+        `;
+
+        overlay.addEventListener("click", (event) => {
+            if (event.target === overlay) {
+                toggleAboutModal(false);
+            }
+        });
+
+        const closeBtn = overlay.querySelector("[data-about='close-btn']");
+        if (closeBtn) {
+            closeBtn.addEventListener("click", () => toggleAboutModal(false));
+        }
+
+        document.body.appendChild(overlay);
+    }
+
+    updateAboutModalUI();
+}
+
+/**
+ * Shows or hides the About modal dialog.
+ * @param {boolean} show - Visibility state.
+ */
+function toggleAboutModal(show) {
+    const modalEl = document.getElementById("about-modal");
+    if (!modalEl) {
+        return;
+    }
+    modalEl.style.display = show ? "flex" : "none";
+}
+
+/**
  * Populates or injects the language dropdown selector in the toolbar.
  */
 function initLanguageSelector() {
@@ -188,11 +402,13 @@ function initLanguageSelector() {
         selectEl.style.fontSize = "12px";
         selectEl.style.cursor = "pointer";
         selectEl.style.marginLeft = "8px";
+        selectEl.style.marginRight = "8px";
 
         const toolbarEl = document.querySelector(".toolbar, #toolbar, header") || (statusEl ? statusEl.parentElement : null);
+        const anchorEl = document.getElementById("info-btn") || statusEl;
         if (toolbarEl) {
-            if (statusEl && statusEl.parentElement === toolbarEl) {
-                toolbarEl.insertBefore(selectEl, statusEl);
+            if (anchorEl && anchorEl.parentElement === toolbarEl) {
+                toolbarEl.insertBefore(selectEl, anchorEl);
             } else {
                 toolbarEl.appendChild(selectEl);
             }
@@ -214,7 +430,7 @@ function initLanguageSelector() {
 }
 
 /**
- * Detects browser or URL language, initializes the selector, and loads translations.
+ * Detects browser or URL language, initializes controls, and loads translations.
  */
 async function initI18n() {
     const urlParams = new URLSearchParams(window.location.search);
@@ -222,6 +438,8 @@ async function initI18n() {
     const browserLang = navigator.language || navigator.userLanguage || "en";
     const initialLang = forcedLang || browserLang;
 
+    initHistorySelector();
+    initAboutPopup();
     await loadLanguage(initialLang);
     initLanguageSelector();
 }
@@ -232,7 +450,7 @@ async function initI18n() {
 let imagesList = [];
 let currentIndex = 0;
 let currentMode = "grid";
-const MAX_HISTORY_ITEMS = 50;
+let historyLimitMode = "20";
 const TOOLBAR_HEIGHT = 42;
 
 // Hover tooltip state for grid mode
@@ -265,6 +483,23 @@ const counterEl = document.getElementById("counter");
 const zoomInfoEl = document.getElementById("zoom-info");
 const filenameInfoEl = document.getElementById("filename-info");
 const keepHistoryEl = document.getElementById("keep-history");
+
+/**
+ * Trims imagesList according to the selected historyLimitMode.
+ */
+function enforceHistoryLimit() {
+    if (historyLimitMode === "all") {
+        return;
+    }
+    const maxItems = historyLimitMode === "none" ? 1 : parseInt(historyLimitMode, 10);
+    if (!Number.isNaN(maxItems) && imagesList.length > maxItems) {
+        imagesList = imagesList.slice(0, maxItems);
+        if (currentIndex >= imagesList.length) {
+            currentIndex = 0;
+        }
+        renderGallery();
+    }
+}
 
 /**
  * Returns the guaranteed viewport dimensions for the viewer area.
@@ -400,8 +635,7 @@ function setDisplayMode(mode) {
     hideMetadataTooltip();
     currentMode = mode;
     viewerEl.className = mode;
-    document.getElementById("btn-grid").classList.toggle("active", mode === "grid");
-    document.getElementById("btn-single").classList.toggle("active", mode === "single");
+    updateModeButtonUI();
     renderGallery();
 }
 
@@ -605,10 +839,13 @@ function connectWebSocket() {
             return;
         }
 
-        if (keepHistoryEl.checked) {
-            imagesList = payload.images.concat(imagesList).slice(0, MAX_HISTORY_ITEMS);
-        } else {
+        if (historyLimitMode === "none") {
             imagesList = payload.images;
+        } else if (historyLimitMode === "all") {
+            imagesList = payload.images.concat(imagesList);
+        } else {
+            const maxItems = parseInt(historyLimitMode, 10);
+            imagesList = payload.images.concat(imagesList).slice(0, maxItems);
         }
 
         currentIndex = 0;
@@ -620,8 +857,9 @@ function connectWebSocket() {
  * Binds UI toolbar buttons, mouse wheel zoom, drag pan, and keyboard shortcuts.
  */
 function initEventListeners() {
-    document.getElementById("btn-grid").addEventListener("click", () => setDisplayMode("grid"));
-    document.getElementById("btn-single").addEventListener("click", () => setDisplayMode("single"));
+    document.getElementById("btn-toggle-mode").addEventListener("click", () => {
+        setDisplayMode(currentMode === "grid" ? "single" : "grid");
+    });
     document.getElementById("btn-clear").addEventListener("click", clearGallery);
     document.getElementById("prev-btn").addEventListener("click", () => stepImage(-1));
     document.getElementById("next-btn").addEventListener("click", () => stepImage(1));
@@ -716,6 +954,11 @@ function initEventListeners() {
     });
 
     document.addEventListener("keydown", (event) => {
+        const modalEl = document.getElementById("about-modal");
+        if (event.key === "Escape" && modalEl && modalEl.style.display === "flex") {
+            toggleAboutModal(false);
+            return;
+        }
         if (currentMode === "single") {
             if (event.key === "ArrowLeft") stepImage(-1);
             if (event.key === "ArrowRight") stepImage(1);

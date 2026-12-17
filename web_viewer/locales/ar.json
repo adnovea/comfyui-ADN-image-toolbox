@@ -1,14 +1,24 @@
 {
-  "title": "عارض الصور المتعددة (ADN)",
+  "title": "Multi-Image Viewer ADN",
   "grid_btn": "شبكة (دفعة)",
   "single_btn": "ملء الشاشة",
   "keep_history": "الاحتفاظ بالسجل",
+  "history_all": "الاحتفاظ بكل السجل",
+  "history_50": "الاحتفاظ بآخر 50 صورة",
+  "history_20": "الاحتفاظ بآخر 20 صورة",
+  "history_none": "لا شيء",
   "clear_btn": "مسح",
   "status_disconnected": "غير متصل",
   "status_connected": "متصل",
   "status_reconnecting": "جارٍ إعادة الاتصال...",
-  "counter_zero": "0 صور",
+  "counter_zero": "0 صورة",
   "counter_one": "صورة واحدة",
   "counter_many": "{count} صور",
-  "zoom_label": "التكبير: {pct}%"
+  "zoom_label": "التكبير: {pct}%",
+  "info_btn_title": "حول",
+  "about_description": "عارض صور ويب في الوقت الفعلي لـ ComfyUI عبر WebSocket.<br><br><b>تنبيه</b>: <i>نظرًا لأن الصور تُخزَّن في ذاكرة الوصول العشوائي (RAM)، واعتمادًا على مواصفات جهازك، قد يؤدي وجود عدد كبير من الصور إلى إبطاء العرض أو تجميده.</i>",
+  "about_date_label": "التاريخ",
+  "about_credits_label": "فريق العمل",
+  "about_copyright_label": "الترخيص",
+  "about_close_btn": "إغلاق"
 }

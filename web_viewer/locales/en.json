@@ -1,8 +1,12 @@
 {
-  "title": "Multi-Image Viewer (ADN)",
+  "title": "Multi-Image Viewer ADN",
   "grid_btn": "Grid (Batch)",
   "single_btn": "Fullscreen",
   "keep_history": "Keep history",
+  "history_all": "Keep all history",
+  "history_50": "Keep last 50 images",
+  "history_20": "Keep last 20 images",
+  "history_none": "None",
   "clear_btn": "Clear",
   "status_disconnected": "Disconnected",
   "status_connected": "Connected",
@@ -10,5 +14,11 @@
   "counter_zero": "0 images",
   "counter_one": "1 image",
   "counter_many": "{count} images",
-  "zoom_label": "Zoom: {pct}%"
+  "zoom_label": "Zoom: {pct}%",
+  "info_btn_title": "About",
+  "about_description": "Real-time web image viewer for ComfyUI via WebSocket.<br><br><b>WARNING</b>: <i>Since images are stored in RAM, depending on your hardware configuration, a large number of images may slow down or freeze the display.</i>",
+  "about_date_label": "Date",
+  "about_credits_label": "Credits",
+  "about_copyright_label": "Copyright",
+  "about_close_btn": "Close"
 }

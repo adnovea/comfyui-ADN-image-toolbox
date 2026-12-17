@@ -1,14 +1,24 @@
 {
-  "title": "Visualizzatore Multi-Immagine (ADN)",
+  "title": "Multi-Image Viewer ADN",
   "grid_btn": "Griglia (Batch)",
   "single_btn": "Schermo intero",
   "keep_history": "Mantieni cronologia",
+  "history_all": "Mantieni tutta la cronologia",
+  "history_50": "Mantieni le ultime 50 immagini",
+  "history_20": "Mantieni le ultime 20 immagini",
+  "history_none": "Nessuna",
   "clear_btn": "Cancella",
   "status_disconnected": "Disconnesso",
   "status_connected": "Connesso",
-  "status_reconnecting": "Riconnessione...",
+  "status_reconnecting": "Riconnessione in corso...",
   "counter_zero": "0 immagini",
   "counter_one": "1 immagine",
   "counter_many": "{count} immagini",
-  "zoom_label": "Zoom: {pct}%"
+  "zoom_label": "Zoom: {pct}%",
+  "info_btn_title": "Informazioni",
+  "about_description": "Visualizzatore web di immagini in tempo reale per ComfyUI tramite WebSocket.<br><br><b>ATTENZIONE</b>: <i>Poiché le immagini sono archiviate nella memoria RAM, a seconda della configurazione hardware, un numero elevato di immagini può rallentare o bloccare la visualizzazione.</i>",
+  "about_date_label": "Data",
+  "about_credits_label": "Crediti",
+  "about_copyright_label": "Licenza",
+  "about_close_btn": "Chiudi"
 }

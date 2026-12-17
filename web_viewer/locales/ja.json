@@ -1,14 +1,24 @@
 {
-  "title": "マルチ画像ビューア (ADN)",
+  "title": "Multi-Image Viewer ADN",
   "grid_btn": "グリッド (バッチ)",
   "single_btn": "全画面表示",
   "keep_history": "履歴を保持",
+  "history_all": "すべての履歴を保持",
+  "history_50": "最新50枚の画像を保持",
+  "history_20": "最新20枚の画像を保持",
+  "history_none": "なし",
   "clear_btn": "クリア",
-  "status_disconnected": "未接続",
+  "status_disconnected": "切断済み",
   "status_connected": "接続済み",
   "status_reconnecting": "再接続中...",
   "counter_zero": "0 枚の画像",
   "counter_one": "1 枚の画像",
   "counter_many": "{count} 枚の画像",
-  "zoom_label": "ズーム: {pct}%"
+  "zoom_label": "ズーム: {pct}%",
+  "info_btn_title": "情報",
+  "about_description": "WebSocket経由でComfyUIの画像を表示するリアルタイムWeb画像ビューア。<br><br><b>注意</b>: <i>画像はRAMメモリに保存されるため、ハードウェア構成によっては大量の画像が表示の遅延やフリーズを引き起こす可能性があります。</i>",
+  "about_date_label": "日付",
+  "about_credits_label": "クレジット",
+  "about_copyright_label": "ライセンス",
+  "about_close_btn": "閉じる"
 }
