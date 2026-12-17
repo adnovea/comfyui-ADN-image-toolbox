@@ -9,15 +9,20 @@
   Description :
     ComfyUI frontend extension to expose image using a http://<server>:<port>
     using web socket, with automatic i18n localization and language selector.
+    
+  Releases:
+    1.0.0     Initial release
+    1.0.1     Improve interface features and internationalization
+    
    ============================================================================== */
 
 // ==============================================================================
 // APPLICATION METADATA
 // ==============================================================================
 const VIEWER_NAME = "Image Viewer ADN";
-const VIEWER_VERSION = "v1.0.0";
-const VIEWER_DATE = "December 14 2026";
-const VIEWER_CREDITS = "AdNovea® - 2026";
+const VIEWER_VERSION = "v1.0.1";
+const VIEWER_DATE = "December 14, 2026";
+const VIEWER_CREDITS = "AdNovea® - ©2005-2026";
 const VIEWER_COPYRIGHT = "Licence GPL3";
 
 // ==============================================================================
@@ -341,7 +346,7 @@ function initAboutPopup() {
         overlay.innerHTML = `
             <div style="background:#1e1e1e;color:#e0e0e0;border:1px solid #444;border-radius:8px;padding:20px 24px;max-width:400px;width:90%;box-shadow:0 8px 24px rgba(0,0,0,0.5);font-family:sans-serif;font-size:13px;line-height:1.5;">
                 <div style="font-size:16px;margin-bottom:8px;">
-                    <strong>${escapeHtml(VIEWER_NAME)}</strong> <span style="color:#aaa;font-size:13px;"> &nbsp;${escapeHtml(VIEWER_VERSION)}</span>
+                    <strong style="color:#4da6ff;">${escapeHtml(VIEWER_NAME)}</strong> <span style="color:#aaa;font-size:13px;"> &nbsp; ${escapeHtml(VIEWER_VERSION)}</span>
                 </div>
                 <p data-about="description" style="margin:0 0 12px 0;color:#ccc;"></p>
                 <div style="border-top:1px solid #333;padding-top:10px;margin-bottom:14px;font-size:12px;color:#bbb;">

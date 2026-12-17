@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title data-i18n="title">Multi-Image Viewer (ADN)</title>
-<link rel='icon' href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="10" width="56" height="44" rx="9" fill="%231a1a1a" stroke="%234da6ff" stroke-width="4"/><polyline points="26,22 39,32 26,42" fill="none" stroke="%23fff" stroke-width="5" stroke-linecap="round"/></svg>'>
+    <title data-i18n="title">Multi-Image Viewer ADN</title>
+    <link rel='icon' href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="4" y="10" width="56" height="44" rx="9" fill="%231a1a1a" stroke="%234da6ff" stroke-width="4"/><polyline points="26,22 39,32 26,42" fill="none" stroke="%23fff" stroke-width="5" stroke-linecap="round"/></svg>'>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -200,16 +200,46 @@
         }
         #metadata-tooltip .meta-key {
             color: #4da6ff;
-            font-weight: 600;
         }
-        
+
+        #viewer-name {
+            font-size: 18px;
+            font-weight: 350;
+            color: #4da6ff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        #viewer-name a {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+        #viewer-name svg {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+            transition: opacity 0.15s ease;
+        }
+        #viewer-name a:hover svg {
+            opacity: 0.8;
+        }
     </style>
 </head>
+
 <body>
     <div id="toolbar">
-        <strong>Image Viewer (ADN)</strong>
-        <button id="btn-grid" class="active" data-i18n="grid_btn">Grid (Batch)</button>
-        <button id="btn-single" data-i18n="single_btn">Fullscreen</button>
+        <span id="viewer-name">
+            <a href="https://github.com/adnovea/comfyui-ADN-image-toolbox" target="_blank" rel="noopener noreferrer" title="GitHub - comfyui-ADN-image-toolbox">
+                <svg xmlns="http://w3.org" viewBox="0 0 64 64" aria-hidden="true">
+                    <rect x="4" y="10" width="56" height="44" rx="9" fill="#1a1a1a" stroke="#4da6ff" stroke-width="4"/>
+                    <polyline points="26,22 39,32 26,42" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+                </svg>
+            </a>
+            <strong>Image Viewer ADN</strong>
+        </span>
+        <button id="btn-toggle-mode" data-i18n="single_btn">Fullscreen</button>
         <label><input type="checkbox" id="keep-history" checked> <span data-i18n="keep_history">Keep history</span></label>
         <button id="btn-clear" data-i18n="clear_btn">Clear</button>
         <span id="counter" data-i18n="counter_zero">0 images</span>
@@ -219,11 +249,12 @@
     </div>
 
     <div id="viewer" class="grid">
-        <button id="prev-btn" class="nav-btn">&#10094;</button>
-        <button id="next-btn" class="nav-btn">&#10095;</button>
+        <button id="prev-btn" class="nav-btn">?</button>
+        <button id="next-btn" class="nav-btn">?</button>
     </div>
 
     <div id="metadata-tooltip"></div>
     <script src="/image_web_viewer.js"></script>
 </body>
+
 </html>
