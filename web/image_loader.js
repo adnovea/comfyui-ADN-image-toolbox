@@ -242,21 +242,51 @@ app.registerExtension({
     name: "ADN.ImageLoaderDynamicPreview",
     nodeCreated(node) {
         // =====================================================================
-        // 1. SINGLE IMAGE LOADER NODE (ADN_Image_Loader_Node)
+        // 2. BATCH IMAGE LOADER NODE (ADN_Image_Loader_Batch_Node)
         // =====================================================================
-        if (node.comfyClass === "ADN_Image_Loader_Node") {
+        if (node.comfyClass === "ADN_Image_Loader_Batch_Node") {
             const folderWidget = node.widgets?.find((w) => w.name === "sub_folder");
-            const fileWidget = node.widgets?.find((w) => w.name === "image_file");
-            if (!folderWidget || !fileWidget) return;
+            const batchModeWidget = node.widgets?.find((w) => w.name === "process_batch");
+            const indexWidget = node.widgets?.find((w) => w.name === "image_start");
+            const countWidget = node.widgets?.find((w) => w.name === "image_number");
+            if (!folderWidget || !indexWidget) return;
 
-            node._adnFolderState = {
+            // Helper to cleanly update a widget value via BaseWidget.setValue or fallback
+            const setWidgetValueSafe = (widget, newValue) => {
+                if (!widget) return;
+                if (typeof widget.setValue === "function") {
+                    widget.setValue(newValue, { e: null, node, canvas: app.canvas });
+                } else {
+                    widget.value = newValue;
+                }
+            };
+
+            node._adnBatchState = {
                 rootType: "input",
                 subfolder: "",
                 files: [],
+                batchStep: -1, // 0-based internal step index
             };
 
-            // Fetches files belonging strictly to the selected sub_folder
-            const refreshFileList = async (keepCurrentSelection = false) => {
+            // Renders the image matching the 1-based user index (or clears preview if out of bounds)
+            const updateBatchPreviewByIndex = (oneBasedIndex) => {
+                const files = node._adnBatchState.files;
+                const zeroIdx = Math.floor(Number(oneBasedIndex) || 1) - 1;
+                if (!files || files.length === 0 || zeroIdx < 0 || zeroIdx >= files.length) {
+                    renderNodePreview(node, null, "", "input");
+                    return;
+                }
+                const filename = files[zeroIdx];
+                renderNodePreview(
+                    node,
+                    filename,
+                    node._adnBatchState.subfolder,
+                    node._adnBatchState.rootType
+                );
+            };
+
+            // Fetches the sorted file list for the selected sub_folder and updates preview
+            const refreshBatchFolder = async (overrideOneBasedIndex = null) => {
                 const folderSpec = folderWidget.value || "input";
                 try {
                     const resp = await api.fetchApi(
@@ -267,73 +297,83 @@ app.registerExtension({
                         return;
                     }
                     const data = await resp.json();
-                    const files = data.files && data.files.length > 0 ? data.files : ["no_image.jpg"];
+                    node._adnBatchState.rootType = data.root_type || "input";
+                    node._adnBatchState.subfolder = data.subfolder || "";
+                    node._adnBatchState.files = data.files || [];
 
-                    node._adnFolderState = {
-                        rootType: data.root_type || "input",
-                        subfolder: data.subfolder || "",
-                        files: files,
-                    };
-
-                    if (fileWidget.options) {
-                        fileWidget.options.values = files;
-                    }
-
-                    if (!keepCurrentSelection || !files.includes(fileWidget.value)) {
-                        if (typeof fileWidget.setValue === "function") {
-                            fileWidget.setValue(files[0], { e: null, node, canvas: app.canvas });
-                        } else {
-                            fileWidget.value = files[0];
-                        }
-                    }
-
-                    // Set active hover context to this node's folder state
-                    activeHoverContext = node._adnFolderState;
-                    renderNodePreview(
-                        node,
-                        fileWidget.value,
-                        node._adnFolderState.subfolder,
-                        node._adnFolderState.rootType
-                    );
-                    node.setDirtyCanvas(true, true);
+                    const idxToShow = overrideOneBasedIndex !== null ? overrideOneBasedIndex : indexWidget.value;
+                    updateBatchPreviewByIndex(idxToShow);
                 } catch (err) {
-                    console.error("[ADN] Failed to fetch subfolder images:", err);
+                    console.error("[ADN] Failed to fetch batch subfolder images:", err);
                 }
             };
 
-            // Watch sub_folder changes via BaseWidget.setValue
+            // Called when ComfyUI executes this node (handles both TEST mode and auto-queued BATCH steps)
+            node._adnSyncBatchExecution = async () => {
+                const isBatch = Boolean(batchModeWidget?.value);
+                if (!isBatch) {
+                    node._adnBatchState.batchStep = -1;
+                    await refreshBatchFolder(indexWidget.value);
+                    return;
+                }
+
+                const startZeroIdx = Math.max(0, Math.floor(Number(indexWidget.value) || 1) - 1);
+                const maxCount = countWidget ? Math.floor(Number(countWidget.value)) : -1;
+
+                // Advance tracked 0-based batch step across auto-queued iterations
+                if (node._adnBatchState.batchStep < 0) {
+                    node._adnBatchState.batchStep = startZeroIdx;
+                } else {
+                    node._adnBatchState.batchStep += 1;
+                }
+
+                await refreshBatchFolder(node._adnBatchState.batchStep + 1);
+
+                // Reset step counter once folder end or image_number limit is reached
+                const total = node._adnBatchState.files.length;
+                const endZeroIdx = maxCount < 0 ? total : Math.min(total, startZeroIdx + Math.max(0, maxCount));
+                if (total > 0 && node._adnBatchState.batchStep >= endZeroIdx - 1) {
+                    node._adnBatchState.batchStep = -1;
+                }
+            };
+
+            // Watch sub_folder changes via BaseWidget.setValue and reset batch parameters
             watchWidgetValue(folderWidget, () => {
-                refreshFileList(false);
+                node._adnBatchState.batchStep = -1;
+                setWidgetValueSafe(indexWidget, 1);
+                setWidgetValueSafe(countWidget, -1);
+                setWidgetValueSafe(batchModeWidget, false);
+                refreshBatchFolder(1);
+                node.setDirtyCanvas(true, true);
             });
 
-            // Watch image_file selection changes
-            watchWidgetValue(fileWidget, (value) => {
-                activeHoverContext = node._adnFolderState;
-                hideHoverPreview();
-                renderNodePreview(
-                    node,
-                    value,
-                    node._adnFolderState.subfolder,
-                    node._adnFolderState.rootType
-                );
+            // Watch manual image_start changes (1-based typing, arrows, or mouse drag)
+            watchWidgetValue(indexWidget, (value) => {
+                node._adnBatchState.batchStep = -1;
+                if (node._adnBatchState.files.length > 0) {
+                    updateBatchPreviewByIndex(value);
+                } else {
+                    refreshBatchFolder(value);
+                }
             });
 
-            // Keep hover context synchronized whenever the user interacts with this node
-            const origOnMouseDown = node.onMouseDown;
-            node.onMouseDown = function () {
-                activeHoverContext = node._adnFolderState;
-                return origOnMouseDown ? origOnMouseDown.apply(this, arguments) : undefined;
-            };
+            // Reset tracked batch step when image_number changes
+            if (countWidget) {
+                watchWidgetValue(countWidget, () => {
+                    node._adnBatchState.batchStep = -1;
+                });
+            }
 
-            const origOnSelected = node.onSelected;
-            node.onSelected = function () {
-                activeHoverContext = node._adnFolderState;
-                return origOnSelected ? origOnSelected.apply(this, arguments) : undefined;
-            };
+            // Reset tracked batch step when switching between TEST and BATCH modes
+            if (batchModeWidget) {
+                watchWidgetValue(batchModeWidget, () => {
+                    node._adnBatchState.batchStep = -1;
+                    updateBatchPreviewByIndex(indexWidget.value);
+                });
+            }
 
             // Initial synchronization once node values are hydrated
-            setTimeout(() => refreshFileList(true), 100);
-            return;
+            setTimeout(() => refreshBatchFolder(indexWidget.value), 100);
         }
 
 
