@@ -22,7 +22,8 @@
 const VIEWER_NAME = "Image Viewer ADN";
 const VIEWER_VERSION = "v1.0.1";
 const VIEWER_DATE = "December 14, 2026";
-const VIEWER_CREDITS = "AdNovea® - ©2005-2026";
+const VIEWER_CREDITS = `AdNovea® - ©2005-${new Date().getFullYear()}`;
+const VIEWER_WEBSITE = "https://github.com/adnovea/comfyui-ADN-image-toolbox";
 const VIEWER_COPYRIGHT = "Licence GPL3";
 
 // ==============================================================================
@@ -350,9 +351,10 @@ function initAboutPopup() {
                 </div>
                 <p data-about="description" style="margin:0 0 12px 0;color:#ccc;"></p>
                 <div style="border-top:1px solid #333;padding-top:10px;margin-bottom:14px;font-size:12px;color:#bbb;">
-                    <div><strong data-about="date-label"></strong> : ${escapeHtml(VIEWER_DATE)}</div>
                     <div><strong data-about="credits-label"></strong> : ${escapeHtml(VIEWER_CREDITS)}</div>
+                    <div><strong data-about="date-label"></strong> : ${escapeHtml(VIEWER_DATE)}</div>
                     <div><strong data-about="copyright-label"></strong> : ${escapeHtml(VIEWER_COPYRIGHT)}</div>
+                    <div><strong data-about="copyright-site"></strong> &#127760; : <a href="${escapeHtml(VIEWER_WEBSITE)}" target="_blank" rel="noopener noreferrer" style="color:#4da6ff;text-decoration:underline;">${escapeHtml(VIEWER_WEBSITE)}</a></div>
                 </div>
                 <div style="text-align:right;">
                     <button type="button" data-about="close-btn" style="background:#333;color:#fff;border:1px solid #555;border-radius:4px;padding:5px 14px;cursor:pointer;font-size:12px;"></button>
