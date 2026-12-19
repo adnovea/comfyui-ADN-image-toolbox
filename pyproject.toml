@@ -1,16 +1,15 @@
 [project]
-name = "adn_image-toolbox"
-description = "Image processing custom nodes for ComfyUI (ADN)"
-version = "1.0.1"
+name = "adn-toolbox"
+description = "Image and audio processing, metadata/geotagging, and real-time web media viewer custom nodes for ComfyUI (ADN)"
+version = "1.1.0"
 license = { file = "LICENSE" }
-dependencies = [] # e.g., ["numpy", "opencv-python"] if you use external libraries
+dependencies = [] # e.g., ["numpy", "opencv-python", "soundfile", "av"] if you use external libraries
 
 [project.urls]
-Repository = "https://github.com/adnovea/ComfyUI-ADN-Image-Toolbox"
-Documentation = "https://github.com/adnovea/ComfyUI-ADN-Image-Toolbox/blob/main/README.md"
-
+Repository = "https://github.com"
+Documentation = "https://github.com"
 
 [tool.comfy]
 PublisherId = "adnovea"
-DisplayName = "ComfyUI-ADN-Image-Toolbox"
-Icon = "https://raw.githubusercontent.com/adnovea/ComfyUI-ADN-Image-Toolbox/main/docs/logo.png" # Optional URL to your node pack icon (PNG/SVG, max 800x400px)
+DisplayName = "ComfyUI-ADN-Toolbox"
+Icon = "https://githubusercontent.com" # Optional URL to your node pack icon (PNG/SVG, max 800x400px)

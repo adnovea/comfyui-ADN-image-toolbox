@@ -207,5 +207,3 @@ Pause workflow execution for a configurable duration (`0.0` to `99.0` seconds) b
 ## License
 
 This project is released under the [GNU General Public License v3.0 (GPL-3.0)](LICENSE).
-
-s

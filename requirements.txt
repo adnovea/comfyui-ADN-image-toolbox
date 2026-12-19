@@ -1,0 +1,4 @@
+soundfile
+piexif
+opencv-python
+requests

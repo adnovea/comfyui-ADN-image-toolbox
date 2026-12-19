@@ -1,27 +1,27 @@
 /* ==============================================================================
-  Module Name   : image_web_viewer.js
+  Module Name   : media_web_viewer.js
   Author        : ADN
-  Version       : 1.9.1
-  Date          : December 14 2026
+  Version       : 2.0.0
+  Date          : December 19 2026
   Environment   : ComfyUI (Custom Nodes)
   Dependencies  : locales/*.json
-  
+
   Description :
-    ComfyUI frontend extension to expose image using a http://<server>:<port>
-    using web socket, with automatic i18n localization and language selector.
-    
+    ComfyUI frontend extension to expose images and audio using http://<server>:<port>
+    over WebSocket, with automatic i18n localization and language selector.
+
   Releases:
     1.0.0     Initial release
     1.0.1     Improve interface features and internationalization
-    
+    2.0.0     Generalize to Media Viewer ADN (unified image & audio preview)
    ============================================================================== */
 
 // ==============================================================================
 // APPLICATION METADATA
 // ==============================================================================
-const VIEWER_NAME = "Image Viewer ADN";
-const VIEWER_VERSION = "v1.0.1";
-const VIEWER_DATE = "December 14, 2026";
+const VIEWER_NAME = "ADN Media Viewer";
+const VIEWER_VERSION = "v2.0.0";
+const VIEWER_DATE = "December 19, 2026";
 const VIEWER_CREDITS = `AdNovea® - ©2005-${new Date().getFullYear()}`;
 const VIEWER_WEBSITE = "https://github.com/adnovea/comfyui-ADN-toolbox";
 const VIEWER_COPYRIGHT = "Licence GPL3";
@@ -30,24 +30,24 @@ const VIEWER_COPYRIGHT = "Licence GPL3";
 // INTERNATIONALIZATION (i18n)
 // ==============================================================================
 const DEFAULT_TRANSLATIONS = {
-    title: "Multi-Image Viewer (ADN)",
+    title: "Multi-Media Viewer (ADN)",
     grid_btn: "Grid (Batch)",
     single_btn: "Fullscreen",
     keep_history: "Keep history",
     history_all: "Keep all history",
-    history_50: "Keep last 50 images",
-    history_20: "Keep last 20 images",
+    history_50: "Keep last 50 items",
+    history_20: "Keep last 20 items",
     history_none: "None",
     clear_btn: "Clear",
     status_disconnected: "Disconnected",
     status_connected: "Connected",
     status_reconnecting: "Reconnecting...",
-    counter_zero: "0 images",
-    counter_one: "1 image",
-    counter_many: "{count} images",
+    counter_zero: "0 items",
+    counter_one: "1 item",
+    counter_many: "{count} items",
     zoom_label: "Zoom: {pct}%",
     info_btn_title: "About",
-    about_description: "Real-time web image viewer for ComfyUI via WebSocket.",
+    about_description: "Real-time web media viewer (images & audio) for ComfyUI via WebSocket.",
     about_date_label: "Date",
     about_credits_label: "Credits",
     about_copyright_label: "Copyright",
@@ -76,12 +76,6 @@ let currentLang = "en";
 let translations = { ...DEFAULT_TRANSLATIONS };
 let wsConnectionState = "disconnected";
 
-/**
- * Translates a key and interpolates optional {param} placeholders.
- * @param {string} key - Translation key.
- * @param {object} [params={}] - Key-value replacement parameters.
- * @returns {string}
- */
 function t(key, params = {}) {
     let text = translations[key] || DEFAULT_TRANSLATIONS[key] || key;
     for (const [k, v] of Object.entries(params)) {
@@ -90,11 +84,6 @@ function t(key, params = {}) {
     return text;
 }
 
-/**
- * Resolves a language tag to a supported language entry.
- * @param {string} rawLang - Raw browser or URL language tag.
- * @returns {{code: string, file: string, label: string}}
- */
 function resolveSupportedLanguage(rawLang) {
     const normalized = String(rawLang || "en").trim().toLowerCase();
     const exact = SUPPORTED_LANGUAGES.find((item) => item.code === normalized);
@@ -106,9 +95,6 @@ function resolveSupportedLanguage(rawLang) {
     return baseMatch || SUPPORTED_LANGUAGES.find((item) => item.code === "en");
 }
 
-/**
- * Updates the WebSocket status label using the active translation dictionary.
- */
 function updateConnectionStatusUI() {
     if (!statusEl) {
         return;
@@ -122,14 +108,11 @@ function updateConnectionStatusUI() {
     }
 }
 
-/**
- * Updates the image counter label using the active translation dictionary.
- */
 function updateCounterUI() {
     if (!counterEl) {
         return;
     }
-    const count = imagesList.length;
+    const count = mediaList.length;
     if (count === 0) {
         counterEl.textContent = t("counter_zero");
     } else if (count === 1) {
@@ -139,9 +122,6 @@ function updateCounterUI() {
     }
 }
 
-/**
- * Populates or refreshes the history limit dropdown options with active translations.
- */
 function updateHistorySelectorUI() {
     const historySelectEl = document.getElementById("history-limit-select");
     if (!historySelectEl) {
@@ -165,9 +145,6 @@ function updateHistorySelectorUI() {
     historySelectEl.value = currentValue;
 }
 
-/**
- * Updates the About popup labels using the active translation dictionary.
- */
 function updateAboutModalUI() {
     const infoBtnEl = document.getElementById("info-btn");
     if (infoBtnEl) {
@@ -186,7 +163,6 @@ function updateAboutModalUI() {
     const copyrightLabelEl = modalEl.querySelector("[data-about='copyright-label']");
     const closeBtnEl = modalEl.querySelector("[data-about='close-btn']");
 
-    // Modified line: uses innerHTML to render <br> tags from JSON
     if (descEl) descEl.innerHTML = t("about_description");
     if (dateLabelEl) dateLabelEl.textContent = t("about_date_label");
     if (creditsLabelEl) creditsLabelEl.textContent = t("about_credits_label");
@@ -194,9 +170,6 @@ function updateAboutModalUI() {
     if (closeBtnEl) closeBtnEl.textContent = t("about_close_btn");
 }
 
-/**
- * Updates the toggle view mode button label based on the current mode.
- */
 function updateModeButtonUI() {
     const toggleBtn = document.getElementById("btn-toggle-mode");
     if (!toggleBtn) {
@@ -205,10 +178,6 @@ function updateModeButtonUI() {
     toggleBtn.textContent = currentMode === "grid" ? t("single_btn") : t("grid_btn");
 }
 
-/**
- * Applies loaded translations to all DOM elements carrying a [data-i18n] attribute
- * and refreshes dynamic UI labels.
- */
 function applyTranslationsToDOM() {
     document.documentElement.lang = currentLang;
     document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -225,11 +194,6 @@ function applyTranslationsToDOM() {
     updateToolbarInfo();
 }
 
-
-/**
- * Loads locales/{file}.json for the requested language and applies translations.
- * @param {string} rawLang - Language code to load.
- */
 async function loadLanguage(rawLang) {
     const entry = resolveSupportedLanguage(rawLang);
 
@@ -265,9 +229,6 @@ async function loadLanguage(rawLang) {
     applyTranslationsToDOM();
 }
 
-/**
- * Replaces the legacy #keep-history checkbox with the history limit selector.
- */
 function initHistorySelector() {
     let historySelectEl = document.getElementById("history-limit-select");
     if (!historySelectEl) {
@@ -306,9 +267,6 @@ function initHistorySelector() {
     });
 }
 
-/**
- * Creates the circled '?' info button before #status and its modal popup.
- */
 function initAboutPopup() {
     if (!document.getElementById("info-btn") && statusEl && statusEl.parentElement) {
         const infoBtn = document.createElement("button");
@@ -379,10 +337,6 @@ function initAboutPopup() {
     updateAboutModalUI();
 }
 
-/**
- * Shows or hides the About modal dialog.
- * @param {boolean} show - Visibility state.
- */
 function toggleAboutModal(show) {
     const modalEl = document.getElementById("about-modal");
     if (!modalEl) {
@@ -391,9 +345,6 @@ function toggleAboutModal(show) {
     modalEl.style.display = show ? "flex" : "none";
 }
 
-/**
- * Populates or injects the language dropdown selector in the toolbar.
- */
 function initLanguageSelector() {
     let selectEl = document.getElementById("lang-select");
 
@@ -436,9 +387,6 @@ function initLanguageSelector() {
     });
 }
 
-/**
- * Detects browser or URL language, initializes controls, and loads translations.
- */
 async function initI18n() {
     const urlParams = new URLSearchParams(window.location.search);
     const forcedLang = urlParams.get("lang");
@@ -454,18 +402,16 @@ async function initI18n() {
 // ==============================================================================
 // APPLICATION STATE
 // ==============================================================================
-let imagesList = [];
+let mediaList = [];
 let currentIndex = 0;
 let currentMode = "grid";
 let historyLimitMode = "20";
 const TOOLBAR_HEIGHT = 42;
 
-// Hover tooltip state for grid mode
 let hoverTimer = null;
 const HOVER_DELAY_MS = 1000;
 const tooltipEl = document.getElementById("metadata-tooltip");
 
-// Zoom and pan state for fullscreen mode
 let viewState = {
     scale: 1,
     minScale: 1,
@@ -483,7 +429,6 @@ let viewState = {
     origPanY: 0
 };
 
-// DOM references
 const viewerEl = document.getElementById("viewer");
 const statusEl = document.getElementById("status");
 const counterEl = document.getElementById("counter");
@@ -491,39 +436,28 @@ const zoomInfoEl = document.getElementById("zoom-info");
 const filenameInfoEl = document.getElementById("filename-info");
 const keepHistoryEl = document.getElementById("keep-history");
 
-/**
- * Trims imagesList according to the selected historyLimitMode.
- */
 function enforceHistoryLimit() {
     if (historyLimitMode === "all") {
         return;
     }
     const maxItems = historyLimitMode === "none" ? 1 : parseInt(historyLimitMode, 10);
-    if (!Number.isNaN(maxItems) && imagesList.length > maxItems) {
-        imagesList = imagesList.slice(0, maxItems);
-        if (currentIndex >= imagesList.length) {
+    if (!Number.isNaN(maxItems) && mediaList.length > maxItems) {
+        mediaList = mediaList.slice(0, maxItems);
+        if (currentIndex >= mediaList.length) {
             currentIndex = 0;
         }
         renderGallery();
     }
 }
 
-/**
- * Returns the guaranteed viewport dimensions for the viewer area.
- * @returns {{w: number, h: number}}
- */
 function getViewportSize() {
     const w = viewerEl.clientWidth > 0 ? viewerEl.clientWidth : window.innerWidth;
     const h = viewerEl.clientHeight > 0 ? viewerEl.clientHeight : Math.max(100, window.innerHeight - TOOLBAR_HEIGHT);
     return { w, h };
 }
 
-/**
- * Returns the currently active image element and metadata in fullscreen mode.
- * @returns {{img: HTMLImageElement, meta: object}|null}
- */
 function getCurrentFullscreenTarget() {
-    if (currentMode !== "single" || imagesList.length === 0) {
+    if (currentMode !== "single" || mediaList.length === 0) {
         return null;
     }
     const currentItem = viewerEl.querySelector(".item.current");
@@ -531,27 +465,31 @@ function getCurrentFullscreenTarget() {
         return null;
     }
     const img = currentItem.querySelector("img");
-    const meta = imagesList[currentIndex];
+    const meta = mediaList[currentIndex];
     return img && meta ? { img, meta } : null;
 }
 
-/**
- * Updates the zoom percentage and filename indicators in the toolbar.
- */
 function updateToolbarInfo() {
     if (!zoomInfoEl || !filenameInfoEl) {
         return;
     }
-    if (currentMode !== "single" || imagesList.length === 0) {
+    if (currentMode !== "single" || mediaList.length === 0) {
         zoomInfoEl.style.display = "none";
         filenameInfoEl.style.display = "none";
         return;
     }
-    const pct = Math.round(viewState.scale * 100);
-    zoomInfoEl.textContent = t("zoom_label", { pct });
-    zoomInfoEl.style.display = "inline";
 
-    const currentMeta = imagesList[currentIndex];
+    const currentMeta = mediaList[currentIndex];
+    const isAudio = currentMeta && (currentMeta.mediaType === "audio" || currentMeta.type === "audio");
+
+    if (isAudio) {
+        zoomInfoEl.style.display = "none";
+    } else {
+        const pct = Math.round(viewState.scale * 100);
+        zoomInfoEl.textContent = t("zoom_label", { pct });
+        zoomInfoEl.style.display = "inline";
+    }
+
     const rawName = currentMeta && currentMeta.filename ? currentMeta.filename : "";
     const fname = rawName !== "None" ? rawName : "";
     if (fname) {
@@ -563,9 +501,6 @@ function updateToolbarInfo() {
     }
 }
 
-/**
- * Clamps pan offsets so the image stays within valid display bounds.
- */
 function clampPan() {
     const vp = getViewportSize();
     const scaledW = viewState.imgW * viewState.scale;
@@ -578,9 +513,6 @@ function clampPan() {
     viewState.panY = Math.min(maxPanY, Math.max(-maxPanY, viewState.panY));
 }
 
-/**
- * Applies the current transform (pan + scale) to the active fullscreen image.
- */
 function applyTransform() {
     const target = getCurrentFullscreenTarget();
     if (!target) {
@@ -591,9 +523,6 @@ function applyTransform() {
     updateToolbarInfo();
 }
 
-/**
- * Initializes scale bounds and resets pan for the current fullscreen image.
- */
 function resetFullscreenTransform() {
     const target = getCurrentFullscreenTarget();
     if (!target) {
@@ -634,10 +563,6 @@ function resetFullscreenTransform() {
     applyTransform();
 }
 
-/**
- * Switches the display layout between 'grid' and 'single' (fullscreen carousel).
- * @param {string} mode - Target display mode ('grid' or 'single').
- */
 function setDisplayMode(mode) {
     hideMetadataTooltip();
     currentMode = mode;
@@ -646,32 +571,20 @@ function setDisplayMode(mode) {
     renderGallery();
 }
 
-/**
- * Navigates forward or backward in fullscreen carousel mode.
- * @param {number} direction - Step offset (-1 for previous, +1 for next).
- */
-function stepImage(direction) {
-    if (imagesList.length === 0) {
+function stepMedia(direction) {
+    if (mediaList.length === 0) {
         return;
     }
-    currentIndex = (currentIndex + direction + imagesList.length) % imagesList.length;
+    currentIndex = (currentIndex + direction + mediaList.length) % mediaList.length;
     renderGallery();
 }
 
-/**
- * Clears all stored images from browser memory and resets the view.
- */
 function clearGallery() {
-    imagesList = [];
+    mediaList = [];
     currentIndex = 0;
     renderGallery();
 }
 
-/**
- * Escapes HTML special characters to prevent markup injection in tooltip values.
- * @param {any} value - Raw metadata value.
- * @returns {string}
- */
 function escapeHtml(value) {
     return String(value)
         .replace(/&/g, "&amp;")
@@ -681,28 +594,21 @@ function escapeHtml(value) {
         .replace(/'/g, "&#039;");
 }
 
-/**
- * Cancels any pending hover timer and hides the metadata tooltip.
- */
 function hideMetadataTooltip() {
     if (hoverTimer !== null) {
         clearTimeout(hoverTimer);
         hoverTimer = null;
     }
-    if (tooltipEl) {
-        tooltipEl.style.display = "none";
-        tooltipEl.innerHTML = "";
+    const tip = tooltipEl || document.getElementById("metadata-tooltip");
+    if (tip) {
+        tip.style.display = "none";
+        tip.innerHTML = "";
     }
 }
 
-/**
- * Populates and positions the metadata tooltip near the cursor within viewport bounds.
- * @param {object} metadata - Key-value metadata dictionary.
- * @param {number} clientX - Cursor X coordinate.
- * @param {number} clientY - Cursor Y coordinate.
- */
 function showMetadataTooltip(metadata, clientX, clientY) {
-    if (!tooltipEl || !metadata || typeof metadata !== "object") {
+    const tip = tooltipEl || document.getElementById("metadata-tooltip");
+    if (!tip || !metadata || typeof metadata !== "object") {
         return;
     }
     const entries = Object.entries(metadata).filter(
@@ -712,14 +618,17 @@ function showMetadataTooltip(metadata, clientX, clientY) {
         return;
     }
 
-    tooltipEl.innerHTML = entries
-        .map(([key, val]) => `<div class="meta-row"><span class="meta-key">${escapeHtml(key)} :</span> ${escapeHtml(val)}</div>`)
+    tip.innerHTML = entries
+        .map(([key, val]) => {
+            const displayVal = (typeof val === "object" && val !== null) ? JSON.stringify(val) : String(val);
+            return `<div class="meta-row"><span class="meta-key">${escapeHtml(key)} :</span> ${escapeHtml(displayVal)}</div>`;
+        })
         .join("");
 
-    tooltipEl.style.display = "block";
+    tip.style.display = "block";
 
     const offset = 14;
-    const rect = tooltipEl.getBoundingClientRect();
+    const rect = tip.getBoundingClientRect();
     let left = clientX + offset;
     let top = clientY + offset;
 
@@ -730,13 +639,36 @@ function showMetadataTooltip(metadata, clientX, clientY) {
         top = Math.max(8, window.innerHeight - rect.height - 8);
     }
 
-    tooltipEl.style.left = `${left}px`;
-    tooltipEl.style.top = `${top}px`;
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
 }
 
-/**
- * Rebuilds the DOM gallery elements based on the current imagesList and display mode.
- */
+function bindHoverMetadata(element, metadata) {
+    element.addEventListener("mouseenter", (event) => {
+
+        if (currentMode !== "grid" || event.target.tagName === "AUDIO") {
+            return;
+        }
+        if (!metadata || Object.keys(metadata).length === 0) {
+            return;
+        }
+        const enterX = event.clientX;
+        const enterY = event.clientY;
+        hideMetadataTooltip();
+        hoverTimer = setTimeout(() => {
+            showMetadataTooltip(metadata, enterX, enterY);
+        }, HOVER_DELAY_MS);
+    });
+
+    element.addEventListener("mouseleave", () => {
+        hideMetadataTooltip();
+    });
+
+    element.addEventListener("mousedown", () => {
+        hideMetadataTooltip();
+    });
+}
+
 function renderGallery() {
     hideMetadataTooltip();
     const navButtons = Array.from(viewerEl.querySelectorAll(".nav-btn"));
@@ -745,63 +677,75 @@ function renderGallery() {
 
     updateCounterUI();
 
-    imagesList.forEach((imgObj, index) => {
+    mediaList.forEach((mediaObj, index) => {
         const card = document.createElement("div");
         card.className = "item" + (index === currentIndex ? " current" : "");
 
         const badge = document.createElement("span");
         badge.className = "badge";
-        badge.textContent = `#${index + 1} (${imgObj.w}x${imgObj.h})`;
 
-        const img = document.createElement("img");
-        img.src = "data:image/jpeg;base64," + imgObj.b64;
-        img.draggable = false;
+        const isAudio = mediaObj.mediaType === "audio" || mediaObj.type === "audio";
 
-        img.addEventListener("dragstart", (event) => {
-            event.preventDefault();
-        });
+        if (isAudio) {
+            badge.textContent = `#${index + 1} (${mediaObj.duration}s • ${mediaObj.sample_rate}Hz • ${mediaObj.channels}ch)`;
 
-        img.addEventListener("click", (event) => {
-            if (event.button !== 0) {
-                return;
-            }
-            if (currentMode === "grid") {
-                currentIndex = index;
-                setDisplayMode("single");
-            } else if (!viewState.hasMoved) {
-                setDisplayMode("grid");
-            }
-            viewState.hasMoved = false;
-        });
+            const body = document.createElement("div");
+            body.className = "audio-card-body";
 
-        img.addEventListener("mouseenter", (event) => {
-            if (currentMode !== "grid") {
-                return;
-            }
-            const meta = imgObj.metadata;
-            if (!meta || Object.keys(meta).length === 0) {
-                return;
-            }
-            const enterX = event.clientX;
-            const enterY = event.clientY;
-            hideMetadataTooltip();
-            hoverTimer = setTimeout(() => {
-                showMetadataTooltip(meta, enterX, enterY);
-            }, HOVER_DELAY_MS);
-        });
+            const icon = document.createElement("div");
+            icon.className = "audio-icon";
+            icon.innerHTML = "&#127925;";
 
-        img.addEventListener("mouseleave", () => {
-            hideMetadataTooltip();
-        });
+            const audioEl = document.createElement("audio");
+            audioEl.controls = true;
+            audioEl.preload = "metadata";
+            audioEl.src = `data:${mediaObj.mime || "audio/flac"};base64,${mediaObj.b64}`;
 
-        img.addEventListener("mousedown", () => {
-            hideMetadataTooltip();
-        });
+            body.addEventListener("click", (event) => {
+                if (event.target === audioEl) {
+                    return;
+                }
+                if (currentMode === "grid") {
+                    currentIndex = index;
+                    setDisplayMode("single");
+                } else {
+                    setDisplayMode("grid");
+                }
+            });
 
-        card.appendChild(badge);
-        card.appendChild(img);
+            body.appendChild(icon);
+            body.appendChild(audioEl);
+            card.appendChild(badge);
+            card.appendChild(body);
+        } else {
+            badge.textContent = `#${index + 1} (${mediaObj.w}x${mediaObj.h})`;
 
-        const rawName = imgObj && imgObj.filename ? imgObj.filename : "";
+            const img = document.createElement("img");
+            img.src = "data:image/jpeg;base64," + mediaObj.b64;
+            img.draggable = false;
+
+            img.addEventListener("dragstart", (event) => {
+                event.preventDefault();
+            });
+
+            img.addEventListener("click", (event) => {
+                if (event.button !== 0) {
+                    return;
+                }
+                if (currentMode === "grid") {
+                    currentIndex = index;
+                    setDisplayMode("single");
+                } else if (!viewState.hasMoved) {
+                    setDisplayMode("grid");
+                }
+                viewState.hasMoved = false;
+            });
+
+            card.appendChild(badge);
+            card.appendChild(img);
+        }
+
+        const rawName = mediaObj && mediaObj.filename ? mediaObj.filename : "";
         const fname = rawName !== "None" ? rawName : "";
         if (currentMode === "grid" && fname) {
             const caption = document.createElement("div");
@@ -811,6 +755,7 @@ function renderGallery() {
             card.appendChild(caption);
         }
 
+        bindHoverMetadata(card, mediaObj.metadata);
         viewerEl.appendChild(card);
     });
 
@@ -821,9 +766,6 @@ function renderGallery() {
     }
 }
 
-/**
- * Establishes and maintains an auto-reconnecting WebSocket connection to the backend.
- */
 function connectWebSocket() {
     const ws = new WebSocket(`ws://${location.host}/ws`);
 
@@ -842,17 +784,21 @@ function connectWebSocket() {
 
     ws.onmessage = (event) => {
         const payload = JSON.parse(event.data);
-        if (!payload.images) {
+        const incoming = [
+            ...(Array.isArray(payload.images) ? payload.images.map((item) => ({ ...item, mediaType: "image" })) : []),
+            ...(Array.isArray(payload.audios) ? payload.audios.map((item) => ({ ...item, mediaType: "audio" })) : [])
+        ];
+        if (incoming.length === 0) {
             return;
         }
 
         if (historyLimitMode === "none") {
-            imagesList = payload.images;
+            mediaList = incoming;
         } else if (historyLimitMode === "all") {
-            imagesList = payload.images.concat(imagesList);
+            mediaList = incoming.concat(mediaList);
         } else {
             const maxItems = parseInt(historyLimitMode, 10);
-            imagesList = payload.images.concat(imagesList).slice(0, maxItems);
+            mediaList = incoming.concat(mediaList).slice(0, maxItems);
         }
 
         currentIndex = 0;
@@ -860,16 +806,13 @@ function connectWebSocket() {
     };
 }
 
-/**
- * Binds UI toolbar buttons, mouse wheel zoom, drag pan, and keyboard shortcuts.
- */
 function initEventListeners() {
     document.getElementById("btn-toggle-mode").addEventListener("click", () => {
         setDisplayMode(currentMode === "grid" ? "single" : "grid");
     });
     document.getElementById("btn-clear").addEventListener("click", clearGallery);
-    document.getElementById("prev-btn").addEventListener("click", () => stepImage(-1));
-    document.getElementById("next-btn").addEventListener("click", () => stepImage(1));
+    document.getElementById("prev-btn").addEventListener("click", () => stepMedia(-1));
+    document.getElementById("next-btn").addEventListener("click", () => stepMedia(1));
 
     viewerEl.addEventListener("mousedown", (event) => {
         if (currentMode !== "single" || event.button !== 0) {
@@ -899,7 +842,7 @@ function initEventListeners() {
         if (currentMode !== "single" || !viewerEl.contains(event.target)) {
             return;
         }
-        if (viewState.isSmallImage || imagesList.length === 0) {
+        if (viewState.isSmallImage || mediaList.length === 0 || !getCurrentFullscreenTarget()) {
             return;
         }
         event.preventDefault();
@@ -967,16 +910,17 @@ function initEventListeners() {
             return;
         }
         if (currentMode === "single") {
-            if (event.key === "ArrowLeft") stepImage(-1);
-            if (event.key === "ArrowRight") stepImage(1);
+            if (event.key === "ArrowLeft") stepMedia(-1);
+            if (event.key === "ArrowRight") stepMedia(1);
             if (event.key === "Escape") setDisplayMode("grid");
         }
     });
 }
 
-// Initialize i18n first, then bind listeners and connect WebSocket
 (async () => {
     await initI18n();
     initEventListeners();
     connectWebSocket();
 })();
+
+
