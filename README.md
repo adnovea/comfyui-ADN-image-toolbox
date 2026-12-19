@@ -59,7 +59,7 @@ The `Image Saver` node can also store the ComfyUI workflow inside the image file
 <br>
 
 <p align="center">
-<img src="./docs/batch%20image%correction.jpg?raw=true" width="500" />
+<img src="./docs/batch%20image%20correction.jpg?raw=true" width="500" />
 </p>
 
 ---
