@@ -19,12 +19,14 @@ import importlib
 # Define the list of node submodules to register in ComfyUI.
 # Simply add, remove, or comment out a module name below to enable/disable it.
 NODE_MODULES = [
-    ".image_processing",   # Image restoration and VLM optimization nodes
-    ".image_analysis",     # Image radiometric metrics extraction node
-    ".image_io",           # Image load/save utility nodes
-    ".image_websocket",    # WebSocket web viewer node and frontend directory reference
-    ".osm_locator",        # OpenStreetMap Nominatim API coordinates lookup node
-    ".utilities",          # Utilities nodes
+    ".audio_io",            # Audio load/save utility nodes
+    ".image_processing",    # Image restoration and VLM optimization nodes
+    ".image_analysis",      # Image radiometric metrics extraction node
+    ".image_io",            # Image load/save utility nodes
+    ".image_websocket",     # WebSocket web viewer node and frontend directory reference
+    ".metadata",            # Metadata construction node
+    ".osm_locator",         # OpenStreetMap Nominatim API coordinates lookup node
+    ".utilities",           # Utilities nodes
 ]
 
 NODE_CLASS_MAPPINGS = {}

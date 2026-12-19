@@ -23,7 +23,7 @@ const VIEWER_NAME = "Image Viewer ADN";
 const VIEWER_VERSION = "v1.0.1";
 const VIEWER_DATE = "December 14, 2026";
 const VIEWER_CREDITS = `AdNovea® - ©2005-${new Date().getFullYear()}`;
-const VIEWER_WEBSITE = "https://github.com/adnovea/comfyui-ADN-image-toolbox";
+const VIEWER_WEBSITE = "https://github.com/adnovea/comfyui-ADN-toolbox";
 const VIEWER_COPYRIGHT = "Licence GPL3";
 
 // ==============================================================================

@@ -1,14 +1,15 @@
-# ComfyUI ADN Image Toolbox
+# ComfyUI ADN Toolbox
 
-A modular suite of 10 custom nodes for **ComfyUI** designed for image loading, tonal and color correction, batch processing, EXIF/IPTC/GPS metadata injection, and real-time remote previewing in an external web browser.
+A modular suite of 14 custom nodes for **ComfyUI** designed for image and audio loading/saving, image tonal and color correction, batch processing, EXIF/IPTC/GPS & audio metadata injection, and real-time remote previewing in an external web browser.
 
 ---
 
 ## Overview
 
-**ComfyUI ADN Image Toolbox** extends ComfyUI with practical utilities for end-to-end image preparation and asset management:
+**ComfyUI ADN Toolbox** extends ComfyUI with practical utilities for end-to-end image and audio preparation and asset management:
 
-* **Single & Batch I/O**: Load individual images or traverse directories sequentially while preserving filenames, metadata, and folder structures.
+* **Single/Batch Image I/O & Metadata**: Load individual images or traverse directories sequentially while preserving filenames, metadata, and folder structures.
+* **Audio I/O & Metadata**: Load and export audio files (`WAV`, `FLAC`, `OGG`, `MP3`) with inline UI playback, dry-run previewing, ComfyUI workflow embedding, and standard/custom JSON metadata tags.
 * **Image Correction**: Apply non-destructive exposure, contrast, gamma, saturation, sharpness, and color balance adjustments directly within your workflow.
 * **Metadata & Geotagging**: Build structured EXIF/IPTC metadata payloads and resolve geographic coordinates via OpenStreetMap.
 * **Remote Web Preview**: Stream generated images in real time to any local or LAN web browser through an embedded HTTP/WebSocket viewer.
@@ -37,9 +38,9 @@ A modular suite of 10 custom nodes for **ComfyUI** designed for image loading, t
 
 **Nodes:** `Image Loader (ADN)`, `Image Processing (ADN)`
 
-Load single images from `input`, `output`, or custom directories* with automatic EXIF orientation handling, and perform standard tonal and color adjustments (*brightness, contrast, gamma, saturation, sharpness, and RGB balance*) directly inside ComfyUI.
+Load single images from `input`, `output`, or custom directories\* with automatic EXIF orientation handling, and perform standard tonal and color adjustments (*brightness, contrast, gamma, saturation, sharpness, and RGB balance*) directly inside ComfyUI.
 
-**use a primitive STRING node to select a not listed folder. Defined folder must be accessible by Comfyui.
+*\*Use a primitive `STRING` node to select an unlisted folder. The defined folder must be accessible by ComfyUI.*
 <br>
 
 <p align="center">
@@ -54,11 +55,11 @@ Load single images from `input`, `output`, or custom directories* with automatic
 
 Iterate through folders of images sequentially or in batches, apply consistent processing pipelines across all files, and export results in PNG, JPEG, or WebP formats with customizable naming tokens, subfolder routing, and optional dry-run previewing. 
 
-Image Saver node can also stores the Comfyui workflow into the image file for later drag-drop into the Comfyui interface for retrieving the workflow (*warning: there are some size limitations*).
+The `Image Saver` node can also store the ComfyUI workflow inside the image file for later drag-and-drop retrieval in the ComfyUI interface (*warning: subject to format metadata size limitations*).
 <br>
 
 <p align="center">
-<img src="./docs/batch%20image%20correction.jpg?raw=true" width="500" />
+<img src="./docs/batch%20image%correction.jpg?raw=true" width="500" />
 </p>
 
 ---
@@ -71,11 +72,24 @@ Fuse objective pixel statistics (*radiometric luminance, percentile levels, RGB 
 
 ---
 
-### 4. Metadata & Geotagging
+### 4. Audio Loading & Saving
+
+**Nodes:** `Audio Loader (ADN)`, `Audio Saver (ADN)`
+
+Load single audio files (`.wav`, `.flac`, `.ogg`, `.mp3`) from ComfyUI `input`, `output`, or `temp` subfolders along with their duration, sample rate, and embedded container/ID3v2 metadata. Export processed or generated audio in `WAV`, `FLAC`, `OGG` (Opus/Vorbis), or `MP3` formats with an inline UI audio player, a non-destructive dry-run preview toggle, automatic filename collision handling, ComfyUI workflow embedding (for drag-and-drop workflow restoration), and custom JSON metadata tagging.
+<br>
+
+<p align="center">
+<img src="./docs/audio%20io.jpg?raw=true" width="500" />
+</p>
+
+---
+
+### 5. Metadata & Geotagging
 
 **Nodes:** `Metadata Builder (ADN)`, `GetOSM Coordinate (ADN)`
 
-Query OpenStreetMap (`Nominatim`) to retrieve latitude and longitude coordinates from a place name or address, and embed clean EXIF/IPTC tags (author, copyright, description, keywords, and GPS coordinates) directly into saved image files.
+Query OpenStreetMap (`Nominatim`) to retrieve latitude and longitude coordinates from a place name or address, and embed clean EXIF/IPTC tags (author, copyright, description, keywords, and GPS coordinates) directly into saved media files.
 <br>
 
 <p align="center">
@@ -84,7 +98,7 @@ Query OpenStreetMap (`Nominatim`) to retrieve latitude and longitude coordinates
 
 ---
 
-### 5. Remote Web Browser Preview
+### 6. Remote Web Browser Preview
 
 **Nodes:** `Image Web Preview (ADN)`
 
@@ -97,13 +111,13 @@ The node also features a button to open the Image Viewer directly, while allowin
 <img src="./docs/remote%20display.jpg?raw=true" width="500" />
 </p>
 
-* *Ideal for dual-display setups or remote tablet, this node allows real-time monitoring of image generation outputs*.
+* *Ideal for dual-display setups or remote tablets, this node allows real-time monitoring of image generation outputs.*
 
-  <br>
+<br>
 
 ---
 
-### 6. Workflow Utilities
+### 7. Workflow Utilities
 
 **Nodes:** `Delay (ADN)`
 
@@ -113,17 +127,31 @@ Pause workflow execution for a configurable duration (`0.0` to `99.0` seconds) b
 
 ## Node Reference
 
-| Node Name                             | Category        | Description                                                                                              |
-|:------------------------------------- |:--------------- |:-------------------------------------------------------------------------------------------------------- |
-| **Image Loader (ADN)**                | `ADN/io`        | Loads a single image from disk and extracts its embedded metadata.                                       |
-| **Batch Image Loader (ADN)**          | `ADN/io`        | Iterates over image directories with filtering, sorting, and index tracking.                             |
-| **Image Saver (ADN)**                 | `ADN/io`        | Saves images with dynamic path templates, format options, and metadata injection.                        |
-| **Image Processing (ADN)**            | `ADN/color`     | Adjusts exposure, contrast, saturation, sharpness, and color channels.                                   |
-| **Image Correction Calculator (ADN)** | `ADN/color`     | Computes 13 clamped restoration parameters (JSON) from pixel metrics and optional VLM scene diagnostics. |
-| **Metadata Builder (ADN)**            | `ADN/data`      | Assembles EXIF, IPTC, and GPS dictionaries for downstream export nodes.                                  |
-| **GetOSM Coordinate (ADN)**           | `ADN/data`      | Geocodes location strings into GPS coordinates using OpenStreetMap.                                      |
-| **Image Web Preview (ADN)**           | `ADN/web`       | Broadcasts live JPEG previews over WebSocket to a standalone web viewer.                                 |
-| **Delay (ADN)**                       | `ADN/Utilities` | Pauses workflow execution (`0.0`–`99.0` s) on any data type while supporting ComfyUI cancellation.       |
+### Image I/O & Processing
+
+| Node Name                             | Category    | Description                                                                                              |
+|:------------------------------------- |:----------- |:-------------------------------------------------------------------------------------------------------- |
+| **Image Loader (ADN)**                | `ADN/io`    | Loads a single image from disk and extracts its embedded metadata.                                       |
+| **Batch Image Loader (ADN)**          | `ADN/io`    | Iterates over image directories with filtering, sorting, and index tracking.                             |
+| **Image Saver (ADN)**                 | `ADN/io`    | Saves images with dynamic path templates, format options, and metadata injection.                        |
+| **Image Processing (ADN)**            | `ADN/color` | Adjusts exposure, contrast, saturation, sharpness, and color channels.                                   |
+| **Image Correction Calculator (ADN)** | `ADN/color` | Computes 13 clamped restoration parameters (JSON) from pixel metrics and optional VLM scene diagnostics. |
+
+### Audio I/O
+
+| Node Name              | Category       | Description                                                                                             |
+|:---------------------- |:-------------- |:------------------------------------------------------------------------------------------------------- |
+| **Audio Loader (ADN)** | `ADN/Audio io` | Loads a single audio file (`.wav`, `.flac`, `.ogg`, `.mp3`) with duration, sample rate, and metadata.   |
+| **Audio Saver (ADN)**  | `ADN/Audio io` | Saves audio in WAV, FLAC, OGG, or MP3 with inline UI player, dry-run mode, workflow, and JSON metadata. |
+
+### Metadata, Web Preview & Utilities
+
+| Node Name                   | Category        | Description                                                                                        |
+|:--------------------------- |:--------------- |:-------------------------------------------------------------------------------------------------- |
+| **Metadata Builder (ADN)**  | `ADN/data`      | Assembles EXIF, IPTC, and GPS dictionaries for downstream export nodes.                            |
+| **GetOSM Coordinate (ADN)** | `ADN/data`      | Geocodes location strings into GPS coordinates using OpenStreetMap.                                |
+| **Image Web Preview (ADN)** | `ADN/web`       | Broadcasts live JPEG previews over WebSocket to a standalone web viewer.                           |
+| **Delay (ADN)**             | `ADN/Utilities` | Pauses workflow execution (`0.0`–`99.0` s) on any data type while supporting ComfyUI cancellation. |
 
 ---
 
@@ -133,7 +161,7 @@ Pause workflow execution for a configurable duration (`0.0` to `99.0` seconds) b
 
 1. Open **ComfyUI-Manager** from the main ComfyUI menu.
 2. Click **Install via Git URL** (*if enabled in your Manager configuration*).
-3. Paste `https://github.com/adnovea/comfyui-ADN-image-toolbox`, install it, and restart ComfyUI.
+3. Paste `https://github.com`, install it, and restart ComfyUI.
 
 ### Manual Installation
 
@@ -143,9 +171,9 @@ Pause workflow execution for a configurable duration (`0.0` to `99.0` seconds) b
    ```
 2. Clone this repository:
    ```bash
-   git clone https://github.com/adnovea/comfyui-ADN-image-toolbox
+   git clone https://github.com
    ```
-3. Install Python dependencies (*if any are listed in `requirements.txt` but currently not required*):
+3. Install Python dependencies (*if required*):
    ```bash
    cd comfyui-ADN-image-toolbox
    pip install -r requirements.txt
@@ -158,16 +186,17 @@ Pause workflow execution for a configurable duration (`0.0` to `99.0` seconds) b
 
 ```text
 +-- __init__.py            # Node mappings and WEB_DIRECTORY registration
++-- audio_io.py            # Audio loader & saver nodes
 +-- image_analysis.py      # Image analysis nodes
-+-- image_io.py            # Image load/Save nodes
-+-- image_processing.py    # Image processing nodess
++-- image_io.py            # Image loader & saver nodes
++-- image_processing.py    # Image processing nodes
 +-- image_websocket.py     # Remote web display node
-+-- osm_locator.py         # Geo tagging node
++-- osm_locator.py         # Geo-tagging node
 +-- utilities.py           # Utility nodes
 +-- README.md              # This file
 +-- pyproject.toml         # Comfy Registry metadata
 +-- requirements.txt       # Python package dependencies
-+-- docs/                  # Workflow screenshots and documentation
++-- docs/                  # Workflow screenshots and node documentation
 +-- web/                   # ComfyUI frontend extensions (node buttons & UI hooks)
 +-- web_viewer/            # Standalone HTML/JS/CSS viewer & i18n locale files
 +-- workflows/             # JSON workflow examples
@@ -178,3 +207,5 @@ Pause workflow execution for a configurable duration (`0.0` to `99.0` seconds) b
 ## License
 
 This project is released under the [GNU General Public License v3.0 (GPL-3.0)](LICENSE).
+
+s
